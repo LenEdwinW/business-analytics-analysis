@@ -1,0 +1,44 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this repository is
+
+A data-analysis project for the course 20595 Business Analytics (Bocconi), "Individual AI Project". The student uses an AI agent to analyse one dataset and hands in two things: the analysis (50% of the grade) and a record of where the agent went wrong and how that was found out (reflection 30%, verification 20%). The course brief lives one level up: `../Individual-AI-Project-Brief 1.pdf`.
+
+**`AGENTS.md` holds the binding working rules. Read it and follow it.** It is the student's own system prompt and gets a new rule each time an agent makes a mistake, so it can change. Don't copy its rules into this file.
+
+## Current state (early phase)
+
+- `plan.md`, `mistakes.md` and `README.md` are empty. There is no dataset in `data/raw/` yet and no analysis code.
+- `src/my_analysis/__init__.py` is the `uv init` placeholder (`main()` prints a greeting). It is not analysis code.
+- There are no tests, linter or CI.
+
+## Commands
+
+The environment is managed with `uv` and uses Python 3.14 (`.python-version`). Dependencies are pandas, statsmodels and matplotlib (`pyproject.toml`, pinned in `uv.lock`).
+
+```bash
+uv sync                          # create/refresh .venv from uv.lock
+uv run python src/01_<name>.py   # run one analysis script from the project root
+uv add <package>                 # add a dependency (updates pyproject.toml + uv.lock = the version record)
+```
+
+Run scripts from the project root so relative paths like `data/raw/...` resolve.
+
+## How the analysis is meant to be organised
+
+- **Pipeline:** `data/raw/` (read-only) → scripts in `src/`, **numbered in the order they run** (`01_...py`, `02_...py`, ...) → `data/derived/` (intermediate data) and `results/` (tables and figures). Each table or figure in `results/` should come from exactly one script, so any number in a write-up can be traced back to it.
+- **`plan.md` comes before any code.** It holds the research question, the theory, and the result that would prove the hypothesis wrong. Analysis choices have to follow it, and you must ask before changing it.
+- **`mistakes.md`** logs agent errors: what happened, the cause, how it was caught, and the lesson. It is graded material, so log mistakes honestly, including your own. If a mistake could happen again, propose a new rule for `AGENTS.md`.
+- **Planned later deliverables** from the brief: `data/README.md` with every column, its meaning and its units, referenced from `AGENTS.md`; and, if a model labels text, a `codebook.md` plus 200 items labelled by hand.
+- `data/raw/*` and `data/derived/*` are git-ignored, so the data is never committed. Only the code and the docs are.
+
+## Git workflow
+
+Commit and push directly to `main`. Don't create feature branches or PRs for this project.
+
+## Notes
+
+- The brief's model restrictions and OpenCode setup steps are for students without Claude Code. They don't apply here; Claude Code is the agent in this project.
+- If a script calls a model, record the exact model name in `plan.md` before any labels are seen. API keys go only in `.env`, which is git-ignored.
