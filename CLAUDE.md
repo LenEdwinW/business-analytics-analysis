@@ -10,7 +10,8 @@ A data-analysis project for the course 20595 Business Analytics (Bocconi), "Indi
 
 ## Current state (early phase)
 
-- `plan.md`, `mistakes.md` and `README.md` are empty. There is no dataset in `data/raw/` yet and no analysis code.
+- Chosen idea: brief idea 12, "Synthetic customers". LLM personas rate airlines, and their answers are compared with real Skytrax passenger reviews. `plan.md` holds the draft design, and its **[OPEN]** items need the user's decision.
+- `mistakes.md` and `README.md` are empty. There is no dataset in `data/raw/` yet and no analysis code.
 - `src/my_analysis/__init__.py` is the `uv init` placeholder (`main()` prints a greeting). It is not analysis code.
 - There are no tests, linter or CI.
 
