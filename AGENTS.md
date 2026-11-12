@@ -16,6 +16,10 @@ my-analysis/
 └── results/         # Generated tables and figures
 ```
 
+## Data documentation
+
+Read `data/README.md` before working with the data. It lists every column with its meaning, units, coding and missing share, plus the cleaning choices made in `src/01_load_clean.py`. Update it whenever a column or cleaning rule changes.
+
 ## Core rules (starter set)
 
 These rules always apply. **A new rule is added here every time the agent makes a mistake that must not be repeated.**

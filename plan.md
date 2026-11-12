@@ -77,7 +77,7 @@ All tests use 95% confidence intervals from a cluster bootstrap by airline (§6)
 
 ### 4.1 Main dataset: Skytrax airline reviews (Mendeley) — decided
 - **Source.** Mendeley Data, "Airline Travel Reviews Data (Skytrax)", ~64k reviews, published 2026 (https://data.mendeley.com/datasets/vgjk58vf8h). It was chosen over the Kaggle version because it is larger and newer, which allows the memorisation check in §6.
-- **[TO VERIFY ON DOWNLOAD]** the licence, the exact columns, the missing-value shares and the date range. All are recorded in `data/README.md`.
+- **Verified 2026-11-12:** licence CC BY 4.0; 64,740 rows × 19 columns; reviews 2015-01-05 to 2025-08-07; 109 airlines. Columns and missing shares are in `data/README.md`.
 - **Expected columns** (from Skytrax-derived datasets generally; not yet confirmed for this file):
   - airline, review date, date flown, verified flag
   - type of traveller (solo leisure, couple leisure, family leisure, business)
@@ -264,6 +264,8 @@ A **Streamlit** app (`src/app.py`). It reads only from `results/` and `data/deri
 - The models may have read these reviews (addressed by H5 and 6.7, but not ruled out).
 - A 7–8B local model is weaker than large hosted models, so the results may not hold for the strongest models. This is partly checked with Haiku.
 - The airline attribute table is hand-built and coarse.
+- The data has no reviewer country (and no names), so personas can't use nationality or home market.
+- Reviews per airline are almost all multiples of 10: the scrape took whole pages and stopped somewhere. The rows are not a random sample of each airline's reviews, and older vs. newer reviews may be over-represented differently by airline (see `data/README.md`).
 
 ## 12. Timeline
 
@@ -290,3 +292,4 @@ A **Streamlit** app (`src/app.py`). It reads only from `results/` and `data/deri
 | 2026-11-10 | Airline attributes: agent drafts, user verifies and places in `data/raw/` | User |
 | 2026-11-11 | Professor approves the approach; asks for an explicit persona technique; prefers an open-source model, Haiku allowed | Professor |
 | 2026-11-12 | Primary model local open-source (Ollama), Haiku 5.5 second; joint-distribution personas; behaviour extraction; L1/L2/L3 experiment | User |
+| 2026-11-12 | Dataset verified (CC BY 4.0, all key columns present, Kaggle fallback not needed); cleaning rules C1–C8 in `data/README.md`; two limitations added to §11 | User |
