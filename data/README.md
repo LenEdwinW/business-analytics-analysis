@@ -90,7 +90,37 @@ Missing shares are after cleaning (n = 64,540).
 - **C8** Parse `date_flown` and split `route`. Irregular route strings get missing origin and destination.
 - Rows without review text are kept (ratings still usable) and marked `has_text = False`.
 
-## 3. Planned files (not yet created)
+## 3. Airport coordinates: `data/raw/airports.csv`
+
+| | |
+|---|---|
+| Source | OurAirports, https://ourairports.com/data/ (`airports.csv`) |
+| Licence | Public domain |
+| Downloaded | 2026-11-12 by the user |
+| Shape | 86,351 airports × 19 columns |
+| File checksum (MD5) | `722cfd448bb680c2774e50f804ca81b4` |
+| Used columns | `type`, `name`, `latitude_deg`, `longitude_deg`, `iso_country`, `municipality`, `iata_code`, `keywords` |
+
+**Trap:** the `continent` column uses `NA` for North America. Read it with `keep_default_na=False`, otherwise pandas turns it into a missing value.
+
+## 4. Route distances: `data/derived/route_haul.csv`
+
+Made by `src/01a_add_haul.py`. There's one row per distinct `route` (36,223 routes), and later scripts join it to the reviews on `route`. The matching rules (M1–M5) are in the script's docstring. Results are in `results/01a_haul_match.csv`, and the 30-route check sample is in `results/01a_haul_check_sample.csv`.
+
+| Column | Meaning | Units / coding |
+|---|---|---|
+| `route`, `origin`, `destination` | As in `reviews_clean.csv` | text |
+| `n_reviews` | Reviews with this route | count |
+| `origin_method`, `destination_method` | How the end was matched | `iata`, `iata_tail`, `exact`, `within`, `contains`, `ambiguous`, `unmatched`, `no_token`, `same_place` |
+| `origin_airport`, `destination_airport` | Matched airport(s), with IATA code(s) and country; mean coordinates are used if several | text |
+| `distance_km` | Great-circle distance from origin to final destination (stopover ignored) | km, rounded |
+| `haul` | Class from `taxonomy.json` | `short_haul` < 1,500 km, `medium_haul` 1,500–4,000, `long_haul` > 4,000, `unknown` |
+
+**Coverage:** 57,007 of the 61,859 reviews that have a route get a haul (92.2%). The others are `unknown`:
+- **ambiguous:** one name, several countries or far-apart airports, e.g. Barcelona (ES/VE), Portland (OR/ME), Birmingham (GB/US), Kochi (IN/JP)
+- **unmatched:** islands and regions ("maui", "aruba", "hawaii"), closed airports ("txl"), typos
+
+## 5. Planned files (not yet created)
 
 - `data/raw/airline_attributes.csv`: one row per sampled airline (plan.md §4.2). The agent drafts it, and the user checks it and copies it here.
 - `data/derived/model_calls.jsonl`: log of every model call (prompt, output, model, seed).

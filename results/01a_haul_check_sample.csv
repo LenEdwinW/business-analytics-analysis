@@ -1,0 +1,31 @@
+route,origin_airport,destination_airport,distance_km,haul
+sxm_to_dtw,"SXM (Princess Juliana International Airport, SX)","DTW (Detroit Metropolitan Wayne County Airport, US)",3300.0,medium_haul
+lax_to_adl_via_akl,"LAX (Los Angeles International Airport, US)","ADL (Adelaide International Airport, AU)",13150.0,long_haul
+cdg_to_ord_via_kef,"CDG (Charles de Gaulle International Airport, FR)","ORD (Chicago O'Hare International Airport, US)",6665.0,long_haul
+las_vegas_to_new_york_jfk,las_vegas -> LAS (US),"JFK (John F. Kennedy International Airport, US)",3609.0,medium_haul
+sin_to_cdg,"SIN (Singapore Changi Airport, SG)","CDG (Charles de Gaulle International Airport, FR)",10724.0,long_haul
+vancouver_to_montreal,vancouver -> YVR (CA),montreal -> YUL (CA),3682.0,medium_haul
+johannesburg_to_amsterdam_via_london,"johannesburg -> HLA,JNB (ZA)",amsterdam -> AMS (NL),9003.0,long_haul
+dubai_to_lucknow,"dubai -> DXB,DWC (AE)",lucknow -> LKO (IN),2565.0,medium_haul
+hba_to_syd,"HBA (Hobart International Airport, AU)","SYD (Sydney Kingsford Smith International Airport, AU)",1039.0,short_haul
+tokyo_haneda_to_kuala_lumpur,tokyo_haneda -> HND (JP),kuala_lumpur -> KUL (MY),5351.0,long_haul
+missoula_to_orlando,missoula -> MSO (US),"orlando -> MCO,SFB (US)",3491.0,medium_haul
+las_vegas_to_raleigh,las_vegas -> LAS (US),raleigh -> RDU (US),3253.0,medium_haul
+nashville_to_long_beach,nashville -> BNA (US),long_beach -> LGB (US),2867.0,medium_haul
+new_york_to_tampa_via_columbus_/_charlotte,"new_york -> JFK,LGA (US)",tampa -> TPA (US),1624.0,medium_haul
+london_to_phuket_via_chengdu,"london -> LGW,LHR,STN (GB)",phuket -> HKT (TH),9881.0,long_haul
+hyderabad_to_paris_via_delhi,hyderabad -> HYD (IN),"paris -> LBG,CDG,ORY (FR)",7556.0,long_haul
+san_francisco_to_shanghai_via_taipei,san_francisco -> SFO (US),"shanghai -> PVG,SHA (CN)",9891.0,long_haul
+mco_to_ams_via_bos,"MCO (Orlando International Airport, US)","AMS (Amsterdam Airport Schiphol, NL)",7291.0,long_haul
+amsterdam_to_manchester,amsterdam -> AMS (NL),manchester -> MAN (GB),487.0,short_haul
+athens_to_corfu,athens -> ATH (GR),corfu -> CFU (GR),396.0,short_haul
+manchester_to_manila_via_bahrain,manchester -> MAN (GB),manila -> MNL (PH),10750.0,long_haul
+lhr_to_lax_via_ist,"LHR (London Heathrow Airport, GB)","LAX (Los Angeles International Airport, US)",8760.0,long_haul
+zurich_to_kolkata_via_dubai,zurich -> ZRH (CH),kolkata -> CCU (IN),7433.0,long_haul
+detroit_to_bangkok,detroit -> DTW (US),"bangkok -> DMK,BKK (TH)",13773.0,long_haul
+cork_to_moscow_via_paris,cork -> ORK (IE),"moscow -> ZIA,DME,SVO,VKO (RU)",3008.0,medium_haul
+sea_to_mco_via_ord,"SEA (Seattle–Tacoma International Airport, US)","MCO (Orlando International Airport, US)",4105.0,long_haul
+berlin_to_kuala_lumpur_via_istanbul,berlin -> BER (DE),kuala_lumpur -> KUL (MY),9644.0,long_haul
+kef_to_ord,"KEF (Keflavik International Airport, IS)","ORD (Chicago O'Hare International Airport, US)",4725.0,long_haul
+beijing_to_vancouver_via_guangzhou,"beijing -> PEK,PKX (CN)",vancouver -> YVR (CA),8523.0,long_haul
+antalya_to_sydney_via_istanbul_/_bangkok,antalya -> AYT (TR),"sydney -> WSI,SYD (AU)",14670.0,long_haul
