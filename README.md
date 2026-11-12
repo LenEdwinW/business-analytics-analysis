@@ -26,13 +26,20 @@ my-analysis/
 │   ├── 01_clean_reviews.py   raw reviews → data/derived/reviews_clean.csv
 │   ├── 02_add_haul.py        route distances → data/derived/route_haul.csv
 │   ├── 03_describe.py        first data report (describes only, changes no data)
-│   └── 04_sample.py          30 airlines × 100 reviews; the 200 hand-label reviews
+│   ├── 04_sample.py          30 airlines × 100 reviews; the 200 hand-label reviews
+│   ├── 05_extract_behaviour.py  local model codes the 3 behaviours (quote + cue-word check)
+│   ├── 07_make_personas.py   builds the L2/L3 persona prompts; automatic leak check
+│   ├── 08_run_personas.py    sends the prompts to the model (--pilot 50 for a test run)
+│   └── llm_log.py            helper: the only way scripts call the model; logs and caches every call
 │
 ├── results/         tables and figures; one subfolder per script, named like the script
 │   ├── 01_clean_reviews/     cleaning log, column summary, rows flagged for a hand check
 │   ├── 02_add_haul/          match rates, 30-route sample for the hand check
 │   ├── 03_describe/          data_report.md, tables per airline and segment, 3 figures
-│   └── 04_sample/            sample vs. eligible per segment; size of the hand-label halves
+│   ├── 04_sample/            sample vs. eligible per segment; size of the hand-label halves
+│   ├── 05_extract_behaviour/ code counts, invalid/downgraded answers, the 40-review test run
+│   ├── 07_make_personas/     leak check, example prompts to read by hand
+│   └── 08_run_personas/      pilot report (50 personas)
 │
 ├── pyproject.toml   Python dependencies (managed by uv)
 ├── uv.lock          exact versions of every package (the reproducibility record)

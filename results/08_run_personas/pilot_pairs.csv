@@ -1,0 +1,51 @@
+raw_row,level,overall,recommended,reason,valid,seconds,overall_rating,seat_type,real_recommended
+45064,L2,6,False,Tight seating and limited legroom made the long-haul flight uncomfortable for my family.,True,18.78,1.0,premium_economy,no
+30137,L2,8,True,"The crew's attentiveness and kindness, especially towards my young children, really made a big difference during the long journey.",True,12.58,1.0,economy_class,no
+13505,L2,6,False,The lack of in-flight entertainment on the Mumbai to Rajkot leg was frustrating.,True,12.17,3.0,economy_class,no
+14423,L2,6,False,The cabin was too cold and the blanket provided was insufficient for the duration of the flight.,True,25.4,10.0,economy_class,yes
+62044,L2,8,True,The exceptional service provided by the flight attendants made the long-haul flight enjoyable.,True,11.03,5.0,business_class,yes
+17246,L2,6,False,The in-flight meal was a cold and tasteless noodle dish.,True,10.43,1.0,economy_class,no
+18481,L2,6,False,Outdated in-flight entertainment system,True,10.03,8.0,economy_class,yes
+29716,L2,6,False,Poor meal options on long-haul flight,True,8.79,10.0,economy_class,yes
+26669,L2,8,True,The staff's exceptional service and attention to detail throughout the journey.,True,10.26,3.0,first_class,no
+18505,L2,8,True,The exceptional service from the cabin crew,True,9.03,2.0,economy_class,no
+49290,L2,6,False,The lack of legroom in economy class made the long journey uncomfortable.,True,13.29,2.0,economy_class,no
+13069,L2,5,False,Poor service from cabin crew during meal service,True,8.3,1.0,economy_class,no
+33550,L2,6,False,The long layover in Zurich with no access to lounge facilities made the overall experience feel disjointed.,True,17.51,5.0,economy_class,no
+44927,L2,5,False,"The seat was too cramped for business class, despite the premium price.",True,20.76,10.0,business_class,yes
+60445,L2,8,True,"The airline staff were extremely friendly and accommodating, especially during the long layover at Abu Dhabi.",True,14.84,1.0,economy_class,no
+61090,L2,6,False,The inconsistent service and mediocre food on the second leg of my journey let me down.,True,18.12,6.0,business_class,yes
+58704,L2,7,True,The exceptional service from the friendly and attentive flight attendants made our long-haul flight enjoyable despite the cramped economy seating.,True,19.13,9.0,economy_class,yes
+36342,L2,6,False,The 747-8's uncomfortable seat layout and lack of legroom made the 9-hour flight from Frankfurt to Basel quite uncomfortable.,True,14.76,10.0,economy_class,yes
+8846,L2,9,True,"The exceptional service from the cabin crew, who were friendly, attentive and went above and beyond to make my journey comfortable and enjoyable.",True,12.0,5.0,economy_class,yes
+7523,L2,5,False,The cramped seating and lack of legroom made the flight uncomfortable.,True,11.08,9.0,economy_class,yes
+40043,L2,7,True,The flight attendants were very friendly and attentive.,True,14.78,10.0,economy_class,yes
+16235,L2,6,False,Disappointing in-flight entertainment and lack of legroom for long-haul flight,True,12.56,1.0,economy_class,no
+44761,L2,6,False,"The flight attendants were unfriendly and unhelpful, making a long journey even more tiresome.",True,9.49,2.0,economy_class,no
+24202,L2,8,True,The cabin crew's friendly and helpful attitude made a big difference to our overall experience.,True,9.18,1.0,economy_class,no
+3711,L2,4,False,Poorly managed connecting flight resulted in a delayed arrival and lost luggage,True,7.95,5.0,economy_class,no
+15339,L2,8,True,"The exceptional service from the flight attendants, particularly from the CAN to AKL leg, who went above and beyond to ensure my comfort.",True,9.69,9.0,business_class,yes
+17404,L2,4,False,The extremely long delay of over 4 hours in Kuala Lumpur was unacceptable.,True,7.76,1.0,economy_class,no
+48291,L2,4,False,The flight attendants seemed completely uninterested in providing any service.,True,7.69,1.0,economy_class,no
+19077,L2,7,False,Poor in-flight entertainment system,True,6.38,10.0,business_class,yes
+3974,L2,6,False,Poor in-flight meal options for a long-haul flight,True,7.75,6.0,economy_class,yes
+58167,L2,7,False,The in-flight entertainment system was not functioning properly,True,12.23,1.0,economy_class,no
+15192,L2,6,False,The seat was not as comfortable as I expected for a business class experience.,True,6.92,3.0,business_class,no
+50603,L2,6,False,Poor in-flight entertainment options.,True,8.43,1.0,economy_class,no
+60654,L2,8,True,The exceptional service and cleanliness of the Boeing 787 aircraft stood out from my previous flights with Etihad.,True,9.3,1.0,economy_class,no
+42050,L2,6,False,The aircraft was very cold and the air conditioning was not adjustable.,True,10.23,2.0,economy_class,no
+26233,L2,6,False,Disappointing entertainment options,True,13.07,9.0,economy_class,yes
+7085,L2,4,False,The cramped seating and limited legroom made the flight uncomfortable for an extended period.,True,8.1,1.0,economy_class,no
+19355,L2,7,False,Disappointing service from a crew member,True,14.4,2.0,business_class,no
+3213,L2,7,True,"The crew was extremely friendly and attentive, making up for the outdated business class amenities.",True,11.04,3.0,business_class,no
+9156,L2,9,True,Exceptional service and comfort from start to finish.,True,12.45,6.0,business_class,no
+12974,L2,5,False,The seat was not as wide or spacious as I expected for business class.,True,7.41,3.0,business_class,no
+56897,L2,7,True,Flight attendants were friendly and attentive,True,7.26,4.0,economy_class,no
+333,L2,6,True,poor in-flight entertainment options,True,9.32,9.0,economy_class,yes
+34043,L2,6,False,The cramped seating and outdated entertainment system made for a less-than-ideal travel experience.,True,7.98,8.0,economy_class,yes
+9249,L2,9,True,The exceptional service from the cabin crew was what made this flight stand out,True,8.18,10.0,premium_economy,yes
+27302,L2,4,False,The outdated business class seating and limited in-flight entertainment options,True,6.53,5.0,business_class,no
+11321,L2,4,False,The flight attendants were very unfriendly and unhelpful.,True,10.27,1.0,economy_class,no
+47565,L2,4,False,The flight attendants were unfriendly and unhelpful.,True,7.81,2.0,economy_class,yes
+21472,L2,8,True,"The exceptional service from the cabin crew, who were attentive and friendly throughout the journey.",True,9.16,1.0,business_class,no
+18457,L2,9,True,The aircraft was very modern and the service was excellent,True,9.56,10.0,economy_class,yes

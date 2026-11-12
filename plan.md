@@ -148,7 +148,7 @@ Each script writes its tables into `results/<script name>/`, so every number tra
 | `01_clean_reviews.py` | Load the raw xlsx, deduplicate, recode, strip artefacts, parse route and dates | `data/derived/reviews_clean.csv` ✅ |
 | `02_add_haul.py` | Route distance and haul class via OurAirports | `data/derived/route_haul.csv` ✅ |
 | `03_describe.py` | First data report: counts, distributions, missing values | `results/03_describe/data_report.md` ✅ |
-| `04_sample.py` | Choose the 30 airlines, draw the 3,000 reviews, draw the 200 hand-label reviews, draft the airline business-model table | `data/derived/sample.csv`, `handlabel_200.xlsx` (dropdowns from the taxonomy), `airline_business_model_draft.csv` ✅ |
+| `04_sample.py` ✅ | Choose the 30 airlines, draw the 3,000 reviews, draw the 200 hand-label reviews, draft the airline business-model table | `data/derived/sample.csv`, `handlabel_200.xlsx` (dropdowns from the taxonomy), `airline_business_model_draft.csv` ✅ |
 | `05_extract_behaviour.py` | Extract the 3 traits (local model, logged, checked against the taxonomy) | `data/derived/behaviour.csv` |
 | `06_check_behaviour.py` | Hand labels vs. model labels; leakage regression | `results/06_check_behaviour/` |
 | `07_make_personas.py` | Build L2 and L3 prompts; leak check | `data/derived/prompts.jsonl` |

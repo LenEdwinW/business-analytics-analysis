@@ -59,3 +59,17 @@ Each entry: what happened, the cause, how it was caught, the lesson, and whether
   The project files were also tidied: `docs/`, one `results/` subfolder per script, the placeholder package removed, and a file map in `README.md`.
 - **Lesson.** An agent tends to add scope that is defensible one step at a time. Each addition should be checked against what is graded and against the deadline, not only against "is it rigorous?".
 - **New rule?** Proposed for the user: *"Before adding a hypothesis, condition, model or tool to plan.md, say what it costs (calls, hours, checks) and which grading axis it serves; add it only with the user's OK."*
+
+## M5 (2026-11-12) Behaviour extraction: the first prompt made the model fill in defaults
+
+- **What happened.** In a 20-review test (none from the hand-label set), my first extraction prompt gave `repeat_customer` for 20 of 20 reviews and `adults_only` for 19 of 20. Almost none of those reviews say anything of the kind. With a second version (a verbatim quote required), only 1 of the 6 remaining non-default codes was right: the quotes existed but didn't state the behaviour (e.g. "we had to go via Melbourne" → adults only).
+- **Cause.** I (Claude Code) assumed an 8B model would follow the codebook's "explicit only" rule (G1) if it got the codebook. It doesn't: a small model tends to pick a plausible default rather than "not mentioned". I also listed `not_mentioned` last among the codes.
+- **How it was caught.** By reading every non-default code in the 20-review test before starting the full run (CLAUDE.md rule 1), not by looking at the match rate.
+- **Fix (v4).** In three steps:
+  - `not_mentioned` is listed first and named as the usual answer.
+  - Every other code needs a short verbatim quote. A script checks that the quote is in the review and contains a cue word of that trait, and otherwise downgrades the code to `not_mentioned`.
+  - The model is asked only about traits whose cue words occur in the review.
+
+  On 40 test reviews, 7 of the 9 resulting non-default codes look right. Calls also got faster: 6.7 s instead of 14 s. The hand labels will measure the real accuracy, and the random half shows what the cue gate misses.
+- **Lesson.** A model can produce valid, well-formed output (100% valid JSON here) that is still systematically wrong. Read the output, not the validity rate.
+- **New rule?** Covered by CLAUDE.md rule 1 (check what was matched). No new rule.
