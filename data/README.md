@@ -120,13 +120,31 @@ Made by `src/02_add_haul.py`. There's one row per distinct `route` (36,223 route
 - **ambiguous:** one name, several countries or far-apart airports, e.g. Barcelona (ES/VE), Portland (OR/ME), Birmingham (GB/US), Kochi (IN/JP)
 - **unmatched:** islands and regions ("maui", "aruba", "hawaii"), closed airports ("txl"), typos
 
-## 5. Planned files (not yet created)
+## 5. Airline business model: `data/raw/airline_business_model.csv`
 
-- `data/raw/airline_business_model.csv`: one row per sampled airline (full-service / low-cost / hybrid, with a source URL). The agent drafts it in `data/derived/`, and the user checks it and copies it into `data/raw/`.
+The agent drafted one row per sampled airline with a Wikipedia source; the user checked all 30 on 2026-11-12 and changed none (`docs/hand_checks.md`, Task 2).
+
+| | |
+|---|---|
+| Format | **Semicolon-separated** (`;`), CRLF line ends, UTF-8 (saved by Excel). Read with `pd.read_csv(path, sep=";")`. |
+| Shape | 30 rows × 6 columns |
+| File checksum (MD5) | `c3d0b41d66d3fb8e16079c53d002d3bd` |
+| Values | `full_service` 24, `low_cost` 4 (AirAsia, Jetstar, JetBlue, SpiceJet), `hybrid` 2 (Aer Lingus, Virgin Australia) |
+
+| Column | Meaning |
+|---|---|
+| `airline_name` | Skytrax slug, as in `reviews_clean.csv` |
+| `business_model` | `full_service` / `low_cost` / `hybrid` (codes in `docs/taxonomy.json`) |
+| `source_url` | Wikipedia page used to check it |
+| `agent_confidence`, `agent_note` | The agent's confidence and reason. The notes for Aer Lingus and JetBlue are cut off at a `;` (mistakes.md M6) |
+| `user_checked` | `yes` for 29 rows; empty for Aer Lingus (lost in the same Excel split; the user confirmed all 30 in chat) |
+
+## 6. Planned files (not yet created)
+
 - `data/raw/handlabels_200.xlsx`: the user's 200 hand labels (saved here by the user when finished).
 - `data/derived/behaviour.csv`, `prompts.jsonl`, `synthetic.csv` (plan.md §8).
 
-## 6. Sample files (made by `src/04_sample.py`)
+## 7. Sample files (made by `src/04_sample.py`)
 
 - `sample.csv`: the 3,000 sampled reviews (30 airlines × 100), with all columns of `reviews_clean.csv` plus `distance_km` and `haul`.
 - `handlabel_200.xlsx`: 200 reviews to label by hand (`label_id`, airline, title, text, 3 dropdown columns, `note`).

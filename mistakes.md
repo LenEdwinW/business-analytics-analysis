@@ -73,3 +73,12 @@ Each entry: what happened, the cause, how it was caught, the lesson, and whether
   On 40 test reviews, 7 of the 9 resulting non-default codes look right. Calls also got faster: 6.7 s instead of 14 s. The hand labels will measure the real accuracy, and the random half shows what the cue gate misses.
 - **Lesson.** A model can produce valid, well-formed output (100% valid JSON here) that is still systematically wrong. Read the output, not the validity rate.
 - **New rule?** Covered by CLAUDE.md rule 1 (check what was matched). No new rule.
+
+## M6 (2026-11-12) Airline table: notes cut off when the user opened the CSV in Excel
+
+- **What happened.** In the airline business-model draft I wrote notes containing semicolons ("Irish flag carrier; sells itself as…"). The user's Excel uses `;` as the column separator (European setting) and saved the file that way. Two notes were cut off at the `;` (Aer Lingus, JetBlue), and the Aer Lingus row lost its `user_checked` value. The 30 business-model values were not affected.
+- **Cause.** I (Claude Code) wrote a file meant for hand-editing in Excel as a comma CSV, without thinking about the user's Excel locale, and put separator characters inside a text field.
+- **How it was caught.** Reading `data/raw/airline_business_model.csv` back failed with a parser error. Comparing it row by row with the draft showed the cut-off notes and the empty `user_checked`.
+- **Fix.** I left the raw file unchanged (AGENTS.md rule 1). Its format (`;`) and the gaps are documented in `data/README.md`. Code reads it with `sep=";"`. The user's statement that they agreed with all 30 rows is recorded in `docs/hand_checks.md`.
+- **Lesson.** A file the user edits by hand should be an `.xlsx` (as the hand-label file already is), or at least contain no separator characters in text.
+- **New rule?** Proposed for the user: *"Files for the user to edit by hand are written as .xlsx, never as CSV."*

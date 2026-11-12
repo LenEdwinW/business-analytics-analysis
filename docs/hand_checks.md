@@ -28,7 +28,8 @@ Open the CSV and xlsx files in Excel. The data files are in `data/derived/` and 
 2. Change a value if you disagree, and write `yes` in `user_checked` for every row.
 3. **Save it as `data/raw/airline_business_model.csv`.**
 
-- Result (rows changed, and why): …
+- Result (2026-11-12): **done.** All 30 rows checked against the sources; **0 values changed**. The user agreed with every categorisation and found the agent's classification conservative. Saved as `data/raw/airline_business_model.csv`.
+- Side finding (agent): Excel saved the file with `;` as the separator. Two agent notes contained a `;`, so they were cut off (Aer Lingus, JetBlue), and the Aer Lingus row has no `yes` in `user_checked`. The business-model values are unaffected. The user's statement "agreed completely" covers Aer Lingus. Logged as mistakes.md M6.
 
 ## Task 3: Three claims from the data report (~10 min)
 

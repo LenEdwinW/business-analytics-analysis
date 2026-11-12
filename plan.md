@@ -63,7 +63,7 @@ All CIs are 95%, from a cluster bootstrap by airline (§6).
 |---|---|---|
 | `data/raw/Skytrax Airline Review Data.xlsx` | Mendeley "Airline Travel Reviews Data (Skytrax)", CC BY 4.0; 64,740 reviews, 109 airlines, 2015-01 to 2025-08 | Verified 2026-11-12 |
 | `data/raw/airports.csv` | OurAirports, public domain; for route distances (haul) | Downloaded 2026-11-12 |
-| `data/raw/airline_business_model.csv` | One row per sampled airline: `full_service` / `low_cost` / `hybrid`, with a source URL. The agent drafts it; the user checks every row and puts it here. | To do (§8, script 04) |
+| `data/raw/airline_business_model.csv` | One row per sampled airline: `full_service` / `low_cost` / `hybrid`, with a source URL. The agent drafts it; the user checks every row and puts it here. | Checked by the user 2026-11-12, 0 changes ✅ |
 
 Every column, its meaning, units and missing share are in `data/README.md`. The categories are in `docs/taxonomy.json`. The data has no reviewer names, country, age or income.
 
@@ -231,3 +231,4 @@ Each script writes its tables into `results/<script name>/`, so every number tra
 | 2026-11-12 | Haul via OurAirports; stratified hand labels (100 random + 100 enriched); richness test on the trait subset | User |
 | 2026-11-12 | **v0.4 lean scope:** H1–H5 as above; L2 + L3 only; airline always named; no second model (fresh-session re-run instead); 3 behaviours, extracted for all 3,000; L3 only for the trait subset; airline table = business model only; calibration and UI optional. Reason: keep the project at the brief's size so every part can be checked | User |
 | 2026-11-12 | `docs/taxonomy.json` v1.0 and `docs/codebook.md` v1.0 frozen (before any model label and before sampling) | User |
+| 2026-11-12 | Airline business models checked: all 30 agent drafts accepted unchanged | User |
