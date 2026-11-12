@@ -1,7 +1,7 @@
 [project]
 name = "my-analysis"
 version = "0.1.0"
-description = "Add your description here"
+description = "Synthetic passengers vs. real Skytrax reviews (20595 Individual AI Project)"
 readme = "README.md"
 authors = [
     { name = "LenEdwinW", email = "len.edwin.wollner@gmail.com" }
@@ -15,15 +15,7 @@ dependencies = [
     "statsmodels>=0.15.0",
 ]
 
-[project.scripts]
-my-analysis = "my_analysis:main"
-
-[build-system]
-requires = ["uv_build>=0.13.7,<0.14.0"]
-build-backend = "uv_build"
-
 [tool.uv]
-# Scripts in src/ are run as files, not as an installed package. Without this,
-# uv rebuilds the placeholder package on every `uv run`, and OneDrive creates
-# conflict copies ("... 2.dist-info") that break uv.
+# Scripts in src/ are run as files; there is no package to build. A package
+# rebuild on every `uv run` made OneDrive create conflict copies that broke uv.
 package = false

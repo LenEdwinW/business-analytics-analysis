@@ -42,3 +42,20 @@ Each entry: what happened, the cause, how it was caught, the lesson, and whether
 - **Lesson.** A higher match rate isn't better if the extra matches are wrong. For every matching or recoding rule, look at what it matched, not only how much.
 - **New rule:** *"For every rule that maps text to categories or entities, print the most frequent matches per rule and check a random sample against an outside truth before using the result. Report the coverage only together with that check."*
 - **Adopted 2026-11-12** as Claude-specific rule 1 in `CLAUDE.md`, not `AGENTS.md` (the user's choice).
+
+## M4 (2026-11-12) Scope creep: the plan grew far beyond what the brief needs
+
+- **What happened.** Between the first draft and v0.3, the plan grew one step at a time. It went from idea 12's one sentence to 6 hypotheses, 3 persona levels × 2 airline conditions, 6 behaviours, a second hosted model, a calibration and forecast tool, a UI, and ~15,000 model calls.
+- **Cause.** I (Claude Code) proposed most of these additions, each with a sound reason, because I optimised for a "complete and rigorous" study rather than the size the task needed. I didn't weigh each addition against the brief: the analysis is graded on fit and correct interpretation, not on size, and every extra part is one more thing that must be checked by Monday.
+- **How it was caught.** The user. They had doubts that the project was too big for the course and asked me to re-read the brief against the plan. The comparison showed that only H1–H4 (and the behaviours the professor asked for) were needed.
+- **Fix.** Plan v0.4, the lean scope:
+  - H1–H5, with L2 vs. L3 only and the airline always named
+  - no second model (a fresh-session re-run instead, which the brief allows)
+  - 3 behaviours, extracted for all 3,000 reviews
+  - L3 personas only for the trait subset
+  - calibration, UI and the memorisation check moved to "optional"
+  - ~6,500 calls instead of ~15,000
+
+  The project files were also tidied: `docs/`, one `results/` subfolder per script, the placeholder package removed, and a file map in `README.md`.
+- **Lesson.** An agent tends to add scope that is defensible one step at a time. Each addition should be checked against what is graded and against the deadline, not only against "is it rigorous?".
+- **New rule?** Proposed for the user: *"Before adding a hypothesis, condition, model or tool to plan.md, say what it costs (calls, hours, checks) and which grading axis it serves; add it only with the user's OK."*

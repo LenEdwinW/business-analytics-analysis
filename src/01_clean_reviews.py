@@ -1,12 +1,12 @@
-"""01_load_clean.py: load the raw Skytrax file, clean it, write one tidy table.
+"""01_clean_reviews.py: load the raw Skytrax file, clean it, write one tidy table.
 
 Input   data/raw/Skytrax Airline Review Data.xlsx   (read-only, never modified)
 Output  data/derived/reviews_clean.csv               one row per kept review
-        results/01_cleaning_log.csv                  every row drop, with counts and reason
-        results/01_column_summary.csv                missing share and type per column
-        results/01_flagged_rows.csv                  rows kept but repaired/flagged, for hand review
+        results/01_clean_reviews/cleaning_log.csv     every row drop, with counts and reason
+        results/01_clean_reviews/column_summary.csv   missing share and type per column
+        results/01_clean_reviews/flagged_rows.csv     rows kept but repaired/flagged, for hand review
 
-Run from the project root:  uv run python src/01_load_clean.py
+Run from the project root:  uv run python src/01_clean_reviews.py
 
 Cleaning choices (AGENTS.md rule 4; also listed in data/README.md):
   C1  Drop exact duplicate rows (all 19 columns identical).
@@ -27,7 +27,7 @@ import pandas as pd
 
 RAW = Path("data/raw/Skytrax Airline Review Data.xlsx")
 DERIVED = Path("data/derived")
-RESULTS = Path("results")
+RESULTS = Path("results/01_clean_reviews")
 
 log_rows = []
 
@@ -110,7 +110,7 @@ def main():
     # Rows kept but worth a human look
     flagged = df[df["flag_text_in_verified"] | df["flag_ranking_artefact"]]
     flagged[["raw_row", "airline_name", "review_date", "review_header", "flag_text_in_verified",
-             "flag_ranking_artefact"]].to_csv(RESULTS / "01_flagged_rows.csv", index=False)
+             "flag_ranking_artefact"]].to_csv(RESULTS / "flagged_rows.csv", index=False)
     print(f"flagged (kept) rows: {len(flagged)} "
           f"(text in verified field: {df['flag_text_in_verified'].sum()}, "
           f"ranking artefact: {df['flag_ranking_artefact'].sum()})")
@@ -122,10 +122,10 @@ def main():
         "share_missing": df.isna().mean().round(4),
         "n_unique": df.nunique(dropna=True),
     }).rename_axis("column").reset_index()
-    summary.to_csv(RESULTS / "01_column_summary.csv", index=False)
+    summary.to_csv(RESULTS / "column_summary.csv", index=False)
 
     df.to_csv(DERIVED / "reviews_clean.csv", index=False)
-    pd.DataFrame(log_rows).to_csv(RESULTS / "01_cleaning_log.csv", index=False)
+    pd.DataFrame(log_rows).to_csv(RESULTS / "cleaning_log.csv", index=False)
 
     print(f"final: {len(df):,} rows x {df.shape[1]} columns -> {DERIVED / 'reviews_clean.csv'}")
     print(f"airlines: {df['airline_name'].nunique()}, reviews with text: {df['has_text'].sum():,}")

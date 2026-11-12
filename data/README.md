@@ -1,7 +1,7 @@
 # data/README.md: the data in this project
 
 The data files are git-ignored. This file describes them so the analysis can be understood and rebuilt without them.
-Every count below comes from `results/01_cleaning_log.csv` or `results/01_column_summary.csv`, both written by `src/01_load_clean.py`.
+Every count below comes from `results/01_clean_reviews/` (written by `src/01_clean_reviews.py`) or `results/02_add_haul/` (written by `src/02_add_haul.py`).
 
 ## 1. Raw source: `data/raw/Skytrax Airline Review Data.xlsx`
 
@@ -28,7 +28,7 @@ Every count below comes from `results/01_cleaning_log.csv` or `results/01_column
 
 ## 2. Cleaned table: `data/derived/reviews_clean.csv`
 
-Made by `src/01_load_clean.py`. One row per review, **64,540 rows × 29 columns**.
+Made by `src/01_clean_reviews.py`. One row per review, **64,540 rows × 29 columns**.
 
 ### Rows dropped
 
@@ -38,7 +38,7 @@ Made by `src/01_load_clean.py`. One row per review, **64,540 rows × 29 columns*
 | C2 | 64,676 → 64,656 | 20 | Same review text posted again, kept first occurrence |
 | C3 | 64,656 → 64,540 | 116 | No overall rating (primary outcome) |
 
-Rows that were kept but repaired are listed in `results/01_flagged_rows.csv` (15 rows) for a manual check.
+Rows that were kept but repaired are listed in `results/01_clean_reviews/flagged_rows.csv` (15 rows) for a manual check.
 
 ### Columns
 
@@ -105,7 +105,7 @@ Missing shares are after cleaning (n = 64,540).
 
 ## 4. Route distances: `data/derived/route_haul.csv`
 
-Made by `src/01a_add_haul.py`. There's one row per distinct `route` (36,223 routes), and later scripts join it to the reviews on `route`. The matching rules (M1–M5) are in the script's docstring. Results are in `results/01a_haul_match.csv`, and the 30-route check sample is in `results/01a_haul_check_sample.csv`.
+Made by `src/02_add_haul.py`. There's one row per distinct `route` (36,223 routes), and later scripts join it to the reviews on `route`. The matching rules (M1–M5) are in the script's docstring. Results are in `results/02_add_haul/haul_match.csv`, and the 30-route check sample is in `results/02_add_haul/haul_check_sample.csv`.
 
 | Column | Meaning | Units / coding |
 |---|---|---|
@@ -114,7 +114,7 @@ Made by `src/01a_add_haul.py`. There's one row per distinct `route` (36,223 rout
 | `origin_method`, `destination_method` | How the end was matched | `iata`, `iata_tail`, `exact`, `within`, `contains`, `ambiguous`, `unmatched`, `no_token`, `same_place` |
 | `origin_airport`, `destination_airport` | Matched airport(s), with IATA code(s) and country; mean coordinates are used if several | text |
 | `distance_km` | Great-circle distance from origin to final destination (stopover ignored) | km, rounded |
-| `haul` | Class from `taxonomy.json` | `short_haul` < 1,500 km, `medium_haul` 1,500–4,000, `long_haul` > 4,000, `unknown` |
+| `haul` | Class from `docs/taxonomy.json` | `short_haul` < 1,500 km, `medium_haul` 1,500–4,000, `long_haul` > 4,000, `unknown` |
 
 **Coverage:** 57,007 of the 61,859 reviews that have a route get a haul (92.2%). The others are `unknown`:
 - **ambiguous:** one name, several countries or far-apart airports, e.g. Barcelona (ES/VE), Portland (OR/ME), Birmingham (GB/US), Kochi (IN/JP)
@@ -122,5 +122,6 @@ Made by `src/01a_add_haul.py`. There's one row per distinct `route` (36,223 rout
 
 ## 5. Planned files (not yet created)
 
-- `data/raw/airline_attributes.csv`: one row per sampled airline (plan.md §4.2). The agent drafts it, and the user checks it and copies it here.
+- `data/raw/airline_business_model.csv`: one row per sampled airline (full-service / low-cost / hybrid, with a source URL). The agent drafts it in `data/derived/`, and the user checks it and copies it into `data/raw/`.
+- `data/derived/sample.csv`, `handlabel_200.csv`, `behaviour.csv`, `prompts.jsonl`, `synthetic.csv` (plan.md §8).
 - `data/derived/model_calls.jsonl`: log of every model call (prompt, output, model, seed).

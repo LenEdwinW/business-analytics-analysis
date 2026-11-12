@@ -1,0 +1,46 @@
+# Synthetic passengers vs. real passengers
+
+Individual AI Project, 20595 Business Analytics (Bocconi). Do LLM "synthetic passengers" (digital twins of real Skytrax reviewers) rate their flights the way the real passengers did? The design is in `plan.md`.
+
+## What every file is for
+
+```
+my-analysis/
+├── README.md        this map
+├── plan.md          the research question, hypotheses, design, and decision log (the plan governs the analysis)
+├── mistakes.md      where the agent went wrong, how it was caught, the lesson (graded: reflection)
+├── AGENTS.md        working rules for any AI agent in this project (the brief's system prompt)
+├── CLAUDE.md        extra notes and rules for Claude Code specifically
+│
+├── docs/            definitions written by hand (with the agent), not generated
+│   ├── taxonomy.json    every category and its allowed codes; scripts and prompts read it
+│   └── codebook.md      labelling rules for the 3 behaviours (for the 200 hand labels and the model)
+│
+├── data/
+│   ├── README.md        every data file and column: meaning, units, missing share, cleaning rules
+│   ├── raw/             original files, never edited (not in git)
+│   └── derived/         everything the scripts make from raw (not in git)
+│
+├── src/             the analysis, one script per step, numbered in run order
+│   ├── 01_clean_reviews.py   raw reviews → data/derived/reviews_clean.csv
+│   └── 02_add_haul.py        route distances → data/derived/route_haul.csv
+│
+├── results/         tables and figures; one subfolder per script, named like the script
+│   ├── 01_clean_reviews/     cleaning log, column summary, rows flagged for a hand check
+│   └── 02_add_haul/          match rates, 30-route sample for the hand check
+│
+├── pyproject.toml   Python dependencies (managed by uv)
+├── uv.lock          exact versions of every package (the reproducibility record)
+├── .python-version  Python 3.14
+└── .gitignore       keeps data, the virtual environment and secrets out of git
+```
+
+## How to run
+
+```bash
+uv sync                                   # install the exact package versions
+uv run python src/01_clean_reviews.py     # then each script in number order
+uv run python src/02_add_haul.py
+```
+
+Both raw files must be in `data/raw/` first (see `data/README.md`). The local model runs through Ollama (`llama3.1:8b`).

@@ -1,13 +1,13 @@
-"""01a_add_haul.py: great-circle distance and haul class for every route (plan.md §4.2b).
+"""02_add_haul.py: great-circle distance and haul class for every route (plan.md §4).
 
-Input   data/derived/reviews_clean.csv      (from 01_load_clean.py)
+Input   data/derived/reviews_clean.csv      (from 01_clean_reviews.py)
         data/raw/airports.csv                (OurAirports, public domain; read-only)
-        taxonomy.json                        (haul cut-offs)
+        docs/taxonomy.json                   (haul cut-offs)
 Output  data/derived/route_haul.csv          one row per distinct route: matched airports, km, haul
-        results/01a_haul_match.csv           match rates (routes and reviews) and haul shares
-        results/01a_haul_check_sample.csv    30 random matched routes for the hand check (§7)
+        results/02_add_haul/haul_match.csv   match rates (routes and reviews) and haul shares
+        results/02_add_haul/haul_check_sample.csv  30 random matched routes for the hand check (§7)
 
-Run from the project root:  uv run python src/01a_add_haul.py
+Run from the project root:  uv run python src/02_add_haul.py
 
 Names are normalised to ASCII lower_snake_case ('Montréal' -> 'montreal'; 'ft' -> 'fort').
 Each large or medium airport gets name keys from: its municipality (also each part split at
@@ -46,9 +46,9 @@ import pandas as pd
 
 CLEAN = Path("data/derived/reviews_clean.csv")
 AIRPORTS = Path("data/raw/airports.csv")
-TAXONOMY = Path("taxonomy.json")
+TAXONOMY = Path("docs/taxonomy.json")
 DERIVED = Path("data/derived")
-RESULTS = Path("results")
+RESULTS = Path("results/02_add_haul")
 SEED = 20595
 
 HAUL_CUTS_KM = (1500, 4000)  # must match taxonomy.json haul meanings; checked below
@@ -228,12 +228,12 @@ def main():
             summary.append({"unit": label, "measure": f"haul={h}", "share": round(share, 4)})
     for m, n in ends.items():
         summary.append({"unit": "route_ends", "measure": f"method={m}", "share": round(n / ends.sum(), 4)})
-    pd.DataFrame(summary).to_csv(RESULTS / "01a_haul_match.csv", index=False)
+    pd.DataFrame(summary).to_csv(RESULTS / "haul_match.csv", index=False)
 
     matched = out[out["matched"]]
     matched.sample(30, random_state=SEED)[
         ["route", "origin_airport", "destination_airport", "distance_km", "haul"]
-    ].to_csv(RESULTS / "01a_haul_check_sample.csv", index=False)
+    ].to_csv(RESULTS / "haul_check_sample.csv", index=False)
 
     rev_share = matched["n_reviews"].sum() / out["n_reviews"].sum()
     print(f"matched routes: {len(matched):,} of {len(out):,} ({len(matched) / len(out):.1%}); "
