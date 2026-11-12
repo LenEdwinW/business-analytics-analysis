@@ -40,4 +40,5 @@ Each entry: what happened, the cause, how it was caught, the lesson, and whether
   - A trailing code is accepted only if the rest names a city in the same country.
   - Coverage went from 94% (with wrong matches) to 92% (checked).
 - **Lesson.** A higher match rate isn't better if the extra matches are wrong. For every matching or recoding rule, look at what it matched, not only how much.
-- **Proposed AGENTS.md rule:** *"For every rule that maps text to categories or entities, print the most frequent matches per rule and check a random sample against an outside truth before using the result. Report the coverage only together with that check."*
+- **New rule:** *"For every rule that maps text to categories or entities, print the most frequent matches per rule and check a random sample against an outside truth before using the result. Report the coverage only together with that check."*
+- **Adopted 2026-11-12** as Claude-specific rule 1 in `CLAUDE.md`, not `AGENTS.md` (the user's choice).

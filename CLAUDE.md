@@ -11,7 +11,8 @@ A data-analysis project for the course 20595 Business Analytics (Bocconi), "Indi
 ## Current state (early phase)
 
 - Chosen idea: brief idea 12, "Synthetic customers". LLM personas rate airlines, and their answers are compared with real Skytrax passenger reviews. `plan.md` holds the draft design, and its **[OPEN]** items need the user's decision.
-- `mistakes.md` and `README.md` are empty. There is no dataset in `data/raw/` yet and no analysis code.
+- Data is in `data/raw/` (Skytrax xlsx, OurAirports `airports.csv`), documented in `data/README.md`. Done so far: `src/01_load_clean.py` and `src/01a_add_haul.py`. `taxonomy.json` and `codebook.md` are drafts, not yet frozen. The local model is `llama3.1:8b` via Ollama.
+- `mistakes.md` has entries; `README.md` is still empty.
 - `src/my_analysis/__init__.py` is the `uv init` placeholder (`main()` prints a greeting). It is not analysis code.
 - There are no tests, linter or CI.
 
@@ -31,9 +32,15 @@ Run scripts from the project root so relative paths like `data/raw/...` resolve.
 
 - **Pipeline:** `data/raw/` (read-only) → scripts in `src/`, **numbered in the order they run** (`01_...py`, `02_...py`, ...) → `data/derived/` (intermediate data) and `results/` (tables and figures). Each table or figure in `results/` should come from exactly one script, so any number in a write-up can be traced back to it.
 - **`plan.md` comes before any code.** It holds the research question, the theory, and the result that would prove the hypothesis wrong. Analysis choices have to follow it, and you must ask before changing it.
-- **`mistakes.md`** logs agent errors: what happened, the cause, how it was caught, and the lesson. It is graded material, so log mistakes honestly, including your own. If a mistake could happen again, propose a new rule for `AGENTS.md`.
+- **`mistakes.md`** logs agent errors: what happened, the cause, how it was caught, and the lesson. It is graded material, so log mistakes honestly, including your own. If a mistake could happen again, propose a new rule, and ask the user whether it goes in `AGENTS.md` or in the Claude-specific rules below.
 - **Planned later deliverables** from the brief: `data/README.md` with every column, its meaning and its units, referenced from `AGENTS.md`; and, if a model labels text, a `codebook.md` plus 200 items labelled by hand.
 - `data/raw/*` and `data/derived/*` are git-ignored, so the data is never committed. Only the code and the docs are.
+
+## Claude-specific working rules
+
+These come from Claude's own mistakes in this project. They apply on top of `AGENTS.md`.
+
+1. **Check what a matching rule matched, not only how much** (from `mistakes.md` M3, 2026-11-12). This covers every rule that maps text to categories or entities: airport matching, recoding, trigger words, model labels, parsing model answers. For each one, print the most frequent matches per rule, and check a random sample against an outside truth before using the result. Never report coverage or a match rate without that check. Save the sample in `results/` so the user can check it too.
 
 ## Git workflow
 
