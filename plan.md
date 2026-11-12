@@ -62,7 +62,7 @@ All tests use 95% confidence intervals from a cluster bootstrap by airline (§6)
 - **H3 is rejected** if the synthetic gap is the same size as the real one (the CI of the ratio of gaps includes 1) or has the opposite sign.
 - **H4 is rejected** if Spearman's ρ between real and synthetic airline means is below **0.5**.
 - **H5 is rejected** if the error with names is not lower than without names (CI of the difference includes 0).
-- **H6 is rejected** if the CI of the MAE difference L2 − L3 includes 0 or is negative; the same test applies separately to L1 − L2.
+- **H6 is rejected** if the CI of the MAE difference L2 − L3 **on the trait subset (§5.4)** includes 0 or is negative; the same test applies separately to L1 − L2 (all 1,000 reviews).
 
 **Overall verdict rule, fixed in advance:**
 - Synthetic passengers are **"usable for ranking"** if ρ ≥ 0.7 on the held-out airlines.
@@ -91,6 +91,12 @@ All tests use 95% confidence intervals from a cluster bootstrap by airline (§6)
 One row per sampled airline: `business_model` (full-service / low-cost / hybrid), `alliance`, `home_region`, `hub`, `source_url`.
 - **Workflow (decided).** The agent drafts it to `data/derived/airline_attributes_draft.csv` with a source URL for each row. The user checks every row and copies the final file into `data/raw/airline_attributes.csv` (the agent never writes to `data/raw/`).
 
+### 4.2b Supplementary table: airport coordinates (for haul) — decided 2026-11-12
+- **Why.** The plan uses haul (short / medium / long) for personas, segment comparisons and the conditional bootstrap, but the reviews contain no distances.
+- **Source.** OurAirports `airports.csv` (https://ourairports.com/data/, public domain). The **user** downloads it into `data/raw/airports.csv`; the agent never writes to `data/raw/`. The download date goes in `data/README.md`.
+- **Rule (`01a_add_haul.py`).** Each route end (`origin`, `destination`) is matched to an airport: first as a 3-letter IATA code (`lhr`), otherwise as a city name against `municipality` (lower case, spaces as underscores). If a city has several airports, the largest one (`large_airport` before `medium_airport`) is used; the error this causes is far below the class cut-offs. Distance = great-circle (haversine) km from origin to final destination, ignoring the stopover. Classes are defined in `taxonomy.json`: short < 1,500 km, medium 1,500–4,000 km, long > 4,000 km.
+- **Unmatched routes** get haul `unknown` (never guessed). The match rate is printed and saved; 30 matched routes are checked by hand (§7).
+
 ### 4.3 Data documentation
 `data/README.md` lists every column with its meaning, units, missing-value share and coding, and is referenced from AGENTS.md. `codebook.md` defines the behavioural categories (§5.3).
 
@@ -115,12 +121,16 @@ Each sampled **real review = one real passenger**. Each one gets a **synthetic t
 | `flying_frequency` | first-time flyer / occasional / frequent / not mentioned |
 | `loyalty_status` | member with status / member / none mentioned |
 | `airline_familiarity` | first time on this airline / repeat customer / not mentioned |
-| `itinerary` | direct / connecting / not mentioned |
+| `itinerary` | direct / connecting / not mentioned. **Check only, not a persona trait** (see below) |
 | `travel_party` | with children / with elderly or reduced-mobility person / adults only / not mentioned |
 | `fare_or_price_focus` | budget-focused / premium / award ticket / not mentioned |
 
+- **`itinerary` is an accuracy check, not a persona trait (decided 2026-11-12).** The route already says whether a trip is connecting (`is_connecting`). So the extracted `itinerary` is compared with `is_connecting` on all extracted reviews where both are known. This gives a free accuracy measure of the extractor on ~1,000 reviews, on top of the 200 hand labels. Personas get `is_connecting` from the data, never the extracted value.
 - **Never extracted:** anything about the flight experience itself (delays, food, staff, comfort, lost bags). That is the outcome, and giving it to the persona would leak the answer.
-- **Verification.** The user hand-labels **200 reviews** with the codebook **before seeing any model labels**. Agreement is reported per variable (accuracy and Cohen's κ); a variable with κ < 0.6 is dropped from L3. [OPEN] confirm κ 0.6.
+- **Verification.** The user hand-labels **200 reviews** with the codebook **before seeing any model labels**.
+  - **Why stratified (decided 2026-11-12).** A keyword scan of the cleaned data found that the behaviours are rare: ~6% of reviews mention children, ~2% a status tier, ~1% a first trip on the airline; ~13% contain any trigger word at all. A purely random 200 would contain only a handful of real cases per variable, and κ would be unstable.
+  - **Design.** **100 random** reviews from the behaviour subsample, plus **100 enriched** reviews drawn (seeded) from subsample reviews that contain at least one trigger word. The trigger words are fixed per variable in `taxonomy.json` before sampling. If fewer than 100 subsample reviews match, the rest come from matching reviews in the other main-sample reviews, which are then also extracted. Each review's half (`random` / `enriched`) is stored, but hidden from the labeller.
+  - **Reporting.** Accuracy and Cohen's κ per variable, **separately for each half**: the random half shows accuracy under real conditions, the enriched half has enough real cases for a stable κ. A variable is dropped from L3 if κ < 0.6 on the enriched half. [OPEN] confirm κ 0.6.
 - **Leakage test.** What people mention can carry their mood, e.g. "Gold member for 20 years, never again". We regress the real rating on the extracted traits, then on the L2 attributes. If the traits add more than **0.10** R² on top of the L2 attributes, L3 is flagged as possibly leaking outcome information, and the L3 results are reported with that caveat.
 - **Extraction model.** The same local model as §5.5, run at temperature 0 so the extraction is deterministic. Every call is logged.
 - **Output check.** The model must answer in JSON with one value per variable. Every value is checked against `taxonomy.json`. An answer outside the allowed values is retried once with the same seed plus a note listing the allowed values. If it is still invalid, it is stored as `invalid` (never fixed by hand or guessed) and counted in `results/behaviour_validation.csv`.
@@ -130,9 +140,11 @@ Each sampled **real review = one real passenger**. Each one gets a **synthetic t
 |---|---|
 | **L1 Minimal** | traveller type + seat type |
 | **L2 Context** | L1 + route, haul, connecting or direct, month/year flown, aircraft (when known) |
-| **L3 Behavioural** | L2 + pre-flight behaviours from §5.3 |
+| **L3 Behavioural** | L2 + pre-flight behaviours from §5.3 (without `itinerary`) |
 
 Every level also gets the airline: its name (named condition) or its profile from §4.2 (anonymised condition).
+
+**Trait subset (decided 2026-11-12).** For a review where no behaviour is found, the L3 persona is identical to L2, so including such reviews only dilutes any L2-vs-L3 difference towards zero. H6's L2 − L3 test is therefore run on the **trait subset**: behaviour-subsample reviews with at least one extracted trait other than `not_mentioned` (excluding `itinerary`). Its size is reported. The same metrics on all 1,000 are reported as a secondary result, as is the share of reviews with any trait. That share is itself a business-relevant finding: how much persona detail public reviews can supply. The L1 − L2 test uses all 1,000.
 
 ### 5.5 Models
 - **Primary model: a local open-source model via Ollama** (professor's preference). It is a Qwen, Llama or Mistral model in the 7–8B range, which fits the user's M2 MacBook with 16 GB of RAM.
@@ -150,7 +162,7 @@ Every level also gets the airline: its name (named condition) or its profile fro
 
 ### 5.6 Sample and call budget — decided
 - **Main sample.** **30 airlines, ~3,000 reviews** (~100 per airline), stratified by airline × seat type × traveller type. Seed `20595`.
-- **Behaviour subsample.** 1,000 of the 3,000 (seeded) for the richness experiment. The 200 hand-label reviews are drawn from these 1,000.
+- **Behaviour subsample.** 1,000 of the 3,000 (seeded) for the richness experiment. The 200 hand-label reviews (100 random + 100 enriched, §5.3) are drawn from these 1,000, topped up from the main sample if needed.
 - **Pilot.** 50 reviews to measure parsing, prompt behaviour, local speed and API cost. The full runs start only after the user approves.
 - **Row counts.** Every filter prints rows before and after, and the reason (AGENTS.md rule 2).
 
@@ -158,7 +170,7 @@ Every level also gets the airline: its name (named condition) or its profile fro
 |---|---|---|---|
 | Main, local model | 3,000 | L2 × {named, anonymised} | 6,000 |
 | Richness, local model | 1,000 | L1, L3 × anonymised (L2 reused from the main run) | 2,000 |
-| Behaviour extraction, local model | 1,000 | — | 1,000 |
+| Behaviour extraction, local model | 1,000 (+ up to 100 enriched top-ups) | — | ≤ 1,100 |
 | Second model, Haiku 5.5 | 3,000 | L2 × {named, anonymised} | 6,000 |
 
 The local runs take several hours, so they run overnight in the background; the pilot measures the actual time.
@@ -189,7 +201,7 @@ Rules: the taxonomy is written and **frozen before any model labels are seen**. 
 | 6.3 Ranking | Spearman ρ between real and synthetic airline means | H4 |
 | 6.4 Segment gaps | Real vs. synthetic gap for business vs. economy, full-service vs. low-cost, business vs. leisure traveller; ratio of gaps | H3 |
 | 6.5 Named vs. anonymised | Error metrics in the named vs. anonymised condition | H5 |
-| 6.6 Persona richness | MAE, bias and SD ratio for L1 vs. L2 vs. L3 on the behaviour subsample | H6 |
+| 6.6 Persona richness | MAE, bias and SD ratio for L1 vs. L2 (all 1,000) and L2 vs. L3 (trait subset; all 1,000 as secondary); share of reviews with any trait | H6 |
 | 6.7 Memorisation check | Accuracy for flights before vs. after each model's training cutoff (enabled by the 2026 Mendeley data) | H5 (extra) |
 | 6.8 Calibration | Held-out MAE, bias and ρ after correction | Verdict rule |
 | 6.9 Second model | Repeat 6.1–6.5 with Haiku 5.5; explain any differences | Brief requirement |
@@ -203,7 +215,8 @@ Rules: the taxonomy is written and **frozen before any model labels are seen**. 
 
 1. **Parsing check.** 30 random rows of `data/derived/reviews_clean.csv` are compared by hand with the raw file.
 2. **Leak checks.** An automated assertion confirms no rating or review text appears in any persona prompt; 10 prompts are read by hand; plus the leakage regression in §5.3.
-3. **Behaviour labels.** 200 hand labels made before seeing model labels; accuracy and κ for each variable.
+3. **Behaviour labels.** 200 hand labels (100 random + 100 enriched) made before seeing model labels; accuracy and κ per variable and per half. Plus the extracted `itinerary` vs. route-based `is_connecting` on all extracted reviews.
+   - **Haul check.** 30 random matched routes: the agent's distance vs. a manual lookup; plus the match rate.
 4. **Headline number recomputed without the agent.** The mean paired difference and ρ are recomputed in a spreadsheet from `results/pairs.csv`.
 5. **Fresh-session re-run.** A new agent session reruns the analysis from `plan.md` alone; differences are documented.
 6. **Second model.** As in §6.9.
@@ -220,8 +233,9 @@ Everything found goes into `mistakes.md`: what happened, the cause, how it was c
 | Script | Does | Writes |
 |---|---|---|
 | `01_load_clean.py` | Load the raw xlsx, deduplicate, recode the verified flag, strip artefacts, parse route/dates, print row counts | `data/derived/reviews_clean.csv` (done) |
+| `01a_add_haul.py` | Match route ends to `data/raw/airports.csv`, compute great-circle km and haul class, print match rate | `data/derived/route_haul.csv`, `results/01a_haul_match.csv` |
 | `02_describe.py` | First data report: counts, missing values, distributions, date range | `results/data_report.md`, figures |
-| `03_sample.py` | Select airlines; main sample; behaviour subsample; hand-label set; calibration/held-out split | `data/derived/sample.csv`, `data/derived/handlabel_200.csv` |
+| `03_sample.py` | Select airlines; main sample; behaviour subsample; stratified hand-label set (random + enriched); calibration/held-out split | `data/derived/sample.csv`, `data/derived/handlabel_200.csv` |
 | `04_extract_behaviour.py` | Taxonomy-constrained extraction of pre-flight behaviours (local model, logged, validated against `taxonomy.json`) | `data/derived/behaviour.csv` |
 | `05_validate_behaviour.py` | Hand labels vs. model labels (accuracy, κ); leakage regression | `results/behaviour_validation.csv` |
 | `06_build_personas.py` | Persona profiles L1/L2/L3 × named/anonymised; prompts; leak check | `data/derived/prompts.jsonl` |
@@ -269,6 +283,10 @@ A **Streamlit** app (`src/app.py`). It reads only from `results/` and `data/deri
 10. Review text is never sent to a model as persona input; it is used only for the behaviour extraction.
 11. Verdict thresholds are fixed before seeing results. [OPEN]
 12. All categories are defined in `taxonomy.json`, frozen before model labels are seen; invalid model answers are retried once, then stored as `invalid`.
+13. Haul from great-circle distance via OurAirports; unmatched routes stay `unknown`.
+14. Hand-label set stratified (100 random + 100 enriched by trigger words); κ threshold applied on the enriched half.
+15. `itinerary` extracted only as an accuracy check; personas use `is_connecting`.
+16. H6 L2 − L3 tested on the trait subset.
 
 ## 11. Known limitations
 
@@ -279,6 +297,8 @@ A **Streamlit** app (`src/app.py`). It reads only from `results/` and `data/deri
 - The models may have read these reviews (addressed by H5 and 6.7, but not ruled out).
 - A 7–8B local model is weaker than large hosted models, so the results may not hold for the strongest models. This is partly checked with Haiku.
 - The airline attribute table is hand-built and coarse.
+- Haul is only known for routes that can be matched to an airport; city names with several airports use the largest one.
+- Behaviours are rarely stated in reviews (~13% contain any trigger word), so the trait subset for H6 is small (expected ~100–150 reviews) and the L2-vs-L3 test has limited power. [OPEN] Option: extract behaviours for all 3,000 main-sample reviews (+2,000 extraction calls) to enlarge it.
 - The data has no reviewer country (and no names), so personas can't use nationality or home market.
 - Reviews per airline are almost all multiples of 10: the scrape took whole pages and stopped somewhere. The rows are not a random sample of each airline's reviews, and older vs. newer reviews may be over-represented differently by airline (see `data/README.md`).
 
@@ -310,3 +330,4 @@ A **Streamlit** app (`src/app.py`). It reads only from `results/` and `data/deri
 | 2026-11-12 | Dataset verified (CC BY 4.0, all key columns present, Kaggle fallback not needed); cleaning rules C1–C8 in `data/README.md`; two limitations added to §11 | User |
 | 2026-11-12 | Local model: `llama3.1:8b` only (Qwen 3.5 not downloaded) | User |
 | 2026-11-12 | Add `taxonomy.json` as the single source of categories (extraction, hand labels, prompts, UI), following the professor's in-class suggestion | User |
+| 2026-11-12 | Haul via OurAirports (user downloads to `data/raw/`); `itinerary` becomes an extractor accuracy check; hand labels stratified 100 random + 100 enriched; H6 L2 − L3 on the trait subset. Reason: keyword scan showed behaviours are rare | User |

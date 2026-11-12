@@ -10,7 +10,8 @@
       "Codes are lower_snake_case and never renamed after freezing. A change after freezing is logged in plan.md §14 and forces a re-run of the extraction.",
       "codebook.md gives the human labelling rules for the 'extracted' variables and uses exactly these codes.",
       "'invalid' is reserved: it is never offered to a model or labeller. It marks a model answer that was still outside the allowed codes after one retry (plan.md §5.3).",
-      "'prompt_text' is the exact wording used when a value is shown to a persona. null means the value is not shown (the trait is left out of the prompt)."
+      "'prompt_text' is the exact wording used when a value is shown to a persona. null means the value is not shown (the trait is left out of the prompt).",
+      "'trigger_words' (extracted variables only) are used ONLY to draw the enriched half of the hand-label set (plan.md §5.3): case-insensitive whole-word or phrase match. They are never used as labels; most hits are false positives (e.g. 'gold members boarded first')."
     ],
     "groups": {
       "observed": "A column of data/derived/reviews_clean.csv (see data/README.md).",
@@ -23,260 +24,561 @@
       "invalid": "Model answer outside the allowed codes after one retry. Counted, never repaired."
     }
   },
-
   "variables": {
-
     "seat_type": {
       "group": "observed",
       "source": "reviews_clean.csv: seat_type",
       "definition": "Cabin class the reviewer flew.",
       "type": "categorical",
-      "used_in": ["persona L1-L3", "segment gaps (6.4)", "conditional bootstrap", "UI input"],
+      "used_in": [
+        "persona L1-L3",
+        "segment gaps (6.4)",
+        "conditional bootstrap",
+        "UI input"
+      ],
       "values": {
-        "economy_class":   {"meaning": "Economy cabin", "prompt_text": "in economy class"},
-        "premium_economy": {"meaning": "Premium economy cabin", "prompt_text": "in premium economy"},
-        "business_class":  {"meaning": "Business cabin", "prompt_text": "in business class"},
-        "first_class":     {"meaning": "First cabin", "prompt_text": "in first class"}
+        "economy_class": {
+          "meaning": "Economy cabin",
+          "prompt_text": "in economy class"
+        },
+        "premium_economy": {
+          "meaning": "Premium economy cabin",
+          "prompt_text": "in premium economy"
+        },
+        "business_class": {
+          "meaning": "Business cabin",
+          "prompt_text": "in business class"
+        },
+        "first_class": {
+          "meaning": "First cabin",
+          "prompt_text": "in first class"
+        }
       },
       "missing_code": "unknown"
     },
-
     "type_of_traveller": {
       "group": "observed",
       "source": "reviews_clean.csv: type_of_traveller",
       "definition": "Trip purpose and travel party as selected by the reviewer on Skytrax.",
       "type": "categorical",
-      "used_in": ["persona L1-L3", "segment gaps (6.4)", "conditional bootstrap", "UI segment sliders"],
+      "used_in": [
+        "persona L1-L3",
+        "segment gaps (6.4)",
+        "conditional bootstrap",
+        "UI segment sliders"
+      ],
       "values": {
-        "solo_leisure":   {"meaning": "Travelling alone for leisure", "prompt_text": "travelling alone on a leisure trip"},
-        "couple_leisure": {"meaning": "Travelling as a couple for leisure", "prompt_text": "travelling with your partner on a leisure trip"},
-        "family_leisure": {"meaning": "Travelling with family for leisure", "prompt_text": "travelling with your family on a leisure trip"},
-        "business":       {"meaning": "Travelling for work", "prompt_text": "travelling for work"}
+        "solo_leisure": {
+          "meaning": "Travelling alone for leisure",
+          "prompt_text": "travelling alone on a leisure trip"
+        },
+        "couple_leisure": {
+          "meaning": "Travelling as a couple for leisure",
+          "prompt_text": "travelling with your partner on a leisure trip"
+        },
+        "family_leisure": {
+          "meaning": "Travelling with family for leisure",
+          "prompt_text": "travelling with your family on a leisure trip"
+        },
+        "business": {
+          "meaning": "Travelling for work",
+          "prompt_text": "travelling for work"
+        }
       },
       "missing_code": "unknown"
     },
-
     "is_connecting": {
       "group": "observed",
       "source": "reviews_clean.csv: is_connecting (route contains '_via_')",
       "definition": "Whether the reviewed trip had a stopover.",
       "type": "categorical",
-      "used_in": ["persona L2-L3", "cross-check of extracted itinerary"],
+      "used_in": [
+        "persona L2-L3",
+        "cross-check of extracted itinerary"
+      ],
       "values": {
-        "direct":     {"meaning": "Route has no '_via_' stop", "prompt_text": "on a direct flight"},
-        "connecting": {"meaning": "Route has a '_via_' stop", "prompt_text": "on a connecting journey with a stopover"}
+        "direct": {
+          "meaning": "Route has no '_via_' stop",
+          "prompt_text": "on a direct flight"
+        },
+        "connecting": {
+          "meaning": "Route has a '_via_' stop",
+          "prompt_text": "on a connecting journey with a stopover"
+        }
       },
       "missing_code": "unknown",
       "notes": "A route without '_via_' is coded direct, although some reviewers may simply not have entered the stop."
     },
-
     "haul": {
       "group": "derived",
-      "source": "[OPEN] Rule not decided. Needs great-circle distance between origin and destination, which needs an external airport/city coordinate table (e.g. OurAirports, public domain). Using it is a new data source and needs the user's approval.",
+      "source": "01a_add_haul.py: great-circle km between origin and final destination, using data/raw/airports.csv (OurAirports, public domain; plan.md §4.2b). Unmatched routes are 'unknown'.",
       "definition": "Flight length class of the reviewed route (origin to final destination).",
       "type": "categorical",
-      "used_in": ["persona L2-L3", "conditional bootstrap", "UI input"],
+      "used_in": [
+        "persona L2-L3",
+        "conditional bootstrap",
+        "UI input"
+      ],
       "values": {
-        "short_haul":  {"meaning": "Under 1,500 km", "prompt_text": "on a short-haul flight"},
-        "medium_haul": {"meaning": "1,500 to 4,000 km", "prompt_text": "on a medium-haul flight"},
-        "long_haul":   {"meaning": "Over 4,000 km", "prompt_text": "on a long-haul flight"}
+        "short_haul": {
+          "meaning": "Under 1,500 km",
+          "prompt_text": "on a short-haul flight"
+        },
+        "medium_haul": {
+          "meaning": "1,500 to 4,000 km",
+          "prompt_text": "on a medium-haul flight"
+        },
+        "long_haul": {
+          "meaning": "Over 4,000 km",
+          "prompt_text": "on a long-haul flight"
+        }
       },
       "missing_code": "unknown",
-      "notes": "[OPEN] km cut-offs are a draft."
+      "notes": "Cut-offs decided 2026-11-12 (plan.md §4.2b). The stopover is ignored; distance is origin to final destination."
     },
-
     "flown_year": {
       "group": "derived",
       "source": "reviews_clean.csv: flown_month (year part)",
       "definition": "Year the reviewer flew.",
       "type": "integer_range",
-      "range": [2015, 2025],
-      "used_in": ["persona L2-L3", "memorisation check (H5): before vs. after the llama3.1 training cut-off (~Dec 2023)"],
+      "range": [
+        2015,
+        2025
+      ],
+      "used_in": [
+        "persona L2-L3",
+        "memorisation check (H5): before vs. after the llama3.1 training cut-off (~Dec 2023)"
+      ],
       "prompt_text_template": "in {year}",
       "missing_code": "unknown"
     },
-
     "business_model": {
       "group": "airline",
       "source": "airline_attributes.csv: business_model",
       "definition": "Airline business model.",
       "type": "categorical",
-      "used_in": ["anonymised airline profile (H5)", "segment gaps (6.4)", "conditional bootstrap", "UI input"],
+      "used_in": [
+        "anonymised airline profile (H5)",
+        "segment gaps (6.4)",
+        "conditional bootstrap",
+        "UI input"
+      ],
       "values": {
-        "full_service": {"meaning": "Network carrier; meals, bags and seat choice usually included", "prompt_text": "a full-service airline"},
-        "low_cost":     {"meaning": "No-frills carrier; extras paid separately", "prompt_text": "a low-cost airline"},
-        "hybrid":       {"meaning": "Mixes low-cost pricing with some full-service features", "prompt_text": "a hybrid airline that mixes low fares with some full-service features"}
+        "full_service": {
+          "meaning": "Network carrier; meals, bags and seat choice usually included",
+          "prompt_text": "a full-service airline"
+        },
+        "low_cost": {
+          "meaning": "No-frills carrier; extras paid separately",
+          "prompt_text": "a low-cost airline"
+        },
+        "hybrid": {
+          "meaning": "Mixes low-cost pricing with some full-service features",
+          "prompt_text": "a hybrid airline that mixes low fares with some full-service features"
+        }
       },
       "missing_code": "unknown"
     },
-
     "alliance": {
       "group": "airline",
       "source": "airline_attributes.csv: alliance (membership at the time of drafting; see notes)",
       "definition": "Global airline alliance membership.",
       "type": "categorical",
-      "used_in": ["anonymised airline profile (H5)", "UI input"],
+      "used_in": [
+        "anonymised airline profile (H5)",
+        "UI input"
+      ],
       "values": {
-        "star_alliance": {"meaning": "Member of Star Alliance", "prompt_text": "a member of Star Alliance"},
-        "oneworld":      {"meaning": "Member of oneworld", "prompt_text": "a member of oneworld"},
-        "skyteam":       {"meaning": "Member of SkyTeam", "prompt_text": "a member of SkyTeam"},
-        "none":          {"meaning": "Not in a global alliance", "prompt_text": null}
+        "star_alliance": {
+          "meaning": "Member of Star Alliance",
+          "prompt_text": "a member of Star Alliance"
+        },
+        "oneworld": {
+          "meaning": "Member of oneworld",
+          "prompt_text": "a member of oneworld"
+        },
+        "skyteam": {
+          "meaning": "Member of SkyTeam",
+          "prompt_text": "a member of SkyTeam"
+        },
+        "none": {
+          "meaning": "Not in a global alliance",
+          "prompt_text": null
+        }
       },
       "missing_code": "unknown",
       "notes": "Membership changed for some airlines during 2015-2025. One value per airline; the source URL and date go in airline_attributes.csv."
     },
-
     "home_region": {
       "group": "airline",
       "source": "airline_attributes.csv: home_region",
       "definition": "Region of the airline's home base.",
       "type": "categorical",
-      "used_in": ["anonymised airline profile (H5)", "UI input"],
+      "used_in": [
+        "anonymised airline profile (H5)",
+        "UI input"
+      ],
       "values": {
-        "europe":        {"meaning": "Home base in Europe (incl. Turkey)", "prompt_text": "based in Europe"},
-        "north_america": {"meaning": "Home base in the USA or Canada", "prompt_text": "based in North America"},
-        "latin_america": {"meaning": "Home base in Mexico, Central or South America, Caribbean", "prompt_text": "based in Latin America"},
-        "middle_east":   {"meaning": "Home base in the Gulf / Middle East", "prompt_text": "based in the Middle East"},
-        "asia_pacific":  {"meaning": "Home base in Asia or Oceania", "prompt_text": "based in the Asia-Pacific region"},
-        "africa":        {"meaning": "Home base in Africa", "prompt_text": "based in Africa"}
+        "europe": {
+          "meaning": "Home base in Europe (incl. Turkey)",
+          "prompt_text": "based in Europe"
+        },
+        "north_america": {
+          "meaning": "Home base in the USA or Canada",
+          "prompt_text": "based in North America"
+        },
+        "latin_america": {
+          "meaning": "Home base in Mexico, Central or South America, Caribbean",
+          "prompt_text": "based in Latin America"
+        },
+        "middle_east": {
+          "meaning": "Home base in the Gulf / Middle East",
+          "prompt_text": "based in the Middle East"
+        },
+        "asia_pacific": {
+          "meaning": "Home base in Asia or Oceania",
+          "prompt_text": "based in the Asia-Pacific region"
+        },
+        "africa": {
+          "meaning": "Home base in Africa",
+          "prompt_text": "based in Africa"
+        }
       },
       "missing_code": "unknown"
     },
-
     "flying_frequency": {
       "group": "extracted",
       "source": "review_text, model extraction (04_extract_behaviour.py)",
       "definition": "How often the reviewer flies in general, as stated by them. A habit before the trip, not a judgement of this flight.",
       "type": "categorical",
-      "used_in": ["persona L3"],
+      "used_in": [
+        "persona L3",
+        "trait subset for H6 (plan.md §5.4)"
+      ],
       "values": {
-        "first_time_flyer": {"meaning": "Says this was their first flight ever, or that they rarely/never fly", "prompt_text": "You have hardly ever flown before."},
-        "occasional":       {"meaning": "Says they fly a few times a year or less, e.g. a yearly holiday", "prompt_text": "You fly a few times a year."},
-        "frequent":         {"meaning": "Says they fly often (monthly or more, 'frequent flyer', many flights a year, commute by air)", "prompt_text": "You fly very often."},
-        "not_mentioned":    {"meaning": "No statement about how often they fly", "prompt_text": null}
+        "first_time_flyer": {
+          "meaning": "Says this was their first flight ever, or that they rarely/never fly",
+          "prompt_text": "You have hardly ever flown before."
+        },
+        "occasional": {
+          "meaning": "Says they fly a few times a year or less, e.g. a yearly holiday",
+          "prompt_text": "You fly a few times a year."
+        },
+        "frequent": {
+          "meaning": "Says they fly often (monthly or more, 'frequent flyer', many flights a year, commute by air)",
+          "prompt_text": "You fly very often."
+        },
+        "not_mentioned": {
+          "meaning": "No statement about how often they fly",
+          "prompt_text": null
+        }
       },
-      "missing_code": "not_mentioned"
+      "missing_code": "not_mentioned",
+      "trigger_words": [
+        "frequent flyer",
+        "frequent flier",
+        "fly often",
+        "fly regularly",
+        "fly frequently",
+        "times a year",
+        "every week",
+        "every month",
+        "first flight ever",
+        "never flown",
+        "rarely fly",
+        "don't fly much"
+      ]
     },
-
     "loyalty_status": {
       "group": "extracted",
       "source": "review_text, model extraction",
       "definition": "The reviewer's own membership in a frequent-flyer programme, as held before the flight.",
       "type": "categorical",
-      "used_in": ["persona L3"],
+      "used_in": [
+        "persona L3",
+        "trait subset for H6 (plan.md §5.4)"
+      ],
       "values": {
-        "member_with_status": {"meaning": "States their own elite tier (e.g. Gold, Platinum, Diamond, Executive Platinum, 1K) in any airline's programme", "prompt_text": "You hold elite status in a frequent-flyer programme."},
-        "member":             {"meaning": "States they are a programme member, or earn/redeem miles, with no tier mentioned", "prompt_text": "You are a member of a frequent-flyer programme."},
-        "not_mentioned":      {"meaning": "No statement about their own membership", "prompt_text": null}
+        "member_with_status": {
+          "meaning": "States their own elite tier (e.g. Gold, Platinum, Diamond, Executive Platinum, 1K) in any airline's programme",
+          "prompt_text": "You hold elite status in a frequent-flyer programme."
+        },
+        "member": {
+          "meaning": "States they are a programme member, or earn/redeem miles, with no tier mentioned",
+          "prompt_text": "You are a member of a frequent-flyer programme."
+        },
+        "not_mentioned": {
+          "meaning": "No statement about their own membership",
+          "prompt_text": null
+        }
       },
       "missing_code": "not_mentioned",
-      "notes": "plan.md §5.3 calls the last value 'none mentioned'; standardised here to not_mentioned for all extracted variables."
+      "notes": "plan.md §5.3 calls the last value 'none mentioned'; standardised here to not_mentioned for all extracted variables.",
+      "trigger_words": [
+        "gold",
+        "silver",
+        "platinum",
+        "diamond",
+        "elite",
+        "status",
+        "member",
+        "membership",
+        "miles",
+        "points",
+        "executive platinum",
+        "1k"
+      ]
     },
-
     "airline_familiarity": {
       "group": "extracted",
       "source": "review_text, model extraction",
       "definition": "Whether the reviewer had flown the reviewed airline before this trip.",
       "type": "categorical",
-      "used_in": ["persona L3"],
+      "used_in": [
+        "persona L3",
+        "trait subset for H6 (plan.md §5.4)"
+      ],
       "values": {
-        "first_time_on_airline": {"meaning": "Says this was their first time with this airline", "prompt_text": "This is your first time flying with this airline."},
-        "repeat_customer":       {"meaning": "Says they have flown this airline before (incl. 'used to love', 'always fly them', 'my nth trip')", "prompt_text": "You have flown with this airline before."},
-        "not_mentioned":         {"meaning": "No statement about earlier trips with this airline", "prompt_text": null}
+        "first_time_on_airline": {
+          "meaning": "Says this was their first time with this airline",
+          "prompt_text": "This is your first time flying with this airline."
+        },
+        "repeat_customer": {
+          "meaning": "Says they have flown this airline before (incl. 'used to love', 'always fly them', 'my nth trip')",
+          "prompt_text": "You have flown with this airline before."
+        },
+        "not_mentioned": {
+          "meaning": "No statement about earlier trips with this airline",
+          "prompt_text": null
+        }
       },
-      "missing_code": "not_mentioned"
+      "missing_code": "not_mentioned",
+      "trigger_words": [
+        "first time with",
+        "first time flying",
+        "first time on",
+        "always fly",
+        "used to fly",
+        "flown with them",
+        "flew with them before",
+        "loyal",
+        "again with"
+      ]
     },
-
     "itinerary": {
       "group": "extracted",
       "source": "review_text, model extraction",
       "definition": "Whether the reviewed journey was direct or included a connection, as described in the text.",
       "type": "categorical",
-      "used_in": ["validity cross-check against is_connecting (not used in prompts when is_connecting is known)"],
+      "used_in": [
+        "extractor accuracy check against is_connecting (plan.md §5.3)"
+      ],
       "values": {
-        "direct":        {"meaning": "Describes a single non-stop flight", "prompt_text": "on a direct flight"},
-        "connecting":    {"meaning": "Describes a connection, layover or transfer to another flight on the same journey", "prompt_text": "on a connecting journey with a stopover"},
-        "not_mentioned": {"meaning": "Text does not say", "prompt_text": null}
+        "direct": {
+          "meaning": "Describes a single non-stop flight",
+          "prompt_text": "on a direct flight"
+        },
+        "connecting": {
+          "meaning": "Describes a connection, layover or transfer to another flight on the same journey",
+          "prompt_text": "on a connecting journey with a stopover"
+        },
+        "not_mentioned": {
+          "meaning": "Text does not say",
+          "prompt_text": null
+        }
       },
       "missing_code": "not_mentioned",
-      "notes": "Duplicates the observed is_connecting. Proposal: use it as a free accuracy check of the extractor on all 1,000 reviews, not as a persona trait. Needs approval (changes plan.md §5.3)."
+      "notes": "Decided 2026-11-12: extracted only as an accuracy check of the extractor against the observed is_connecting (plan.md §5.3). Never shown to a persona.",
+      "trigger_words": [
+        "connection",
+        "connecting",
+        "layover",
+        "transfer",
+        "stopover",
+        "non-stop",
+        "nonstop",
+        "direct flight"
+      ]
     },
-
     "travel_party": {
       "group": "extracted",
       "source": "review_text, model extraction",
       "definition": "Who the reviewer travelled with, as described in the text.",
       "type": "categorical",
-      "used_in": ["persona L3"],
-      "precedence": ["with_children", "with_elderly_or_reduced_mobility", "adults_only"],
+      "used_in": [
+        "persona L3",
+        "trait subset for H6 (plan.md §5.4)"
+      ],
+      "precedence": [
+        "with_children",
+        "with_elderly_or_reduced_mobility",
+        "adults_only"
+      ],
       "values": {
-        "with_children":                    {"meaning": "Travelled with a child or infant (under ~16)", "prompt_text": "You are travelling with children."},
-        "with_elderly_or_reduced_mobility": {"meaning": "Travelled with, or is, an elderly person or someone needing assistance (e.g. wheelchair)", "prompt_text": "You are travelling with an elderly person or someone who needs assistance."},
-        "adults_only":                      {"meaning": "Party is described (alone, partner, friends, colleagues) and has no child or person needing assistance", "prompt_text": "Your travel party is adults only."},
-        "not_mentioned":                    {"meaning": "Party not described", "prompt_text": null}
+        "with_children": {
+          "meaning": "Travelled with a child or infant (under ~16)",
+          "prompt_text": "You are travelling with children."
+        },
+        "with_elderly_or_reduced_mobility": {
+          "meaning": "Travelled with, or is, an elderly person or someone needing assistance (e.g. wheelchair)",
+          "prompt_text": "You are travelling with an elderly person or someone who needs assistance."
+        },
+        "adults_only": {
+          "meaning": "Party is described (alone, partner, friends, colleagues) and has no child or person needing assistance",
+          "prompt_text": "Your travel party is adults only."
+        },
+        "not_mentioned": {
+          "meaning": "Party not described",
+          "prompt_text": null
+        }
       },
       "missing_code": "not_mentioned",
-      "notes": "If several apply, take the first in 'precedence'. Overlaps with type_of_traveller (family_leisure); kept because family trips can be adults only and business trips can include children."
+      "notes": "If several apply, take the first in 'precedence'. Overlaps with type_of_traveller (family_leisure); kept because family trips can be adults only and business trips can include children.",
+      "trigger_words": [
+        "kids",
+        "children",
+        "child",
+        "baby",
+        "infant",
+        "toddler",
+        "son",
+        "daughter",
+        "elderly",
+        "wheelchair",
+        "mobility",
+        "disabled",
+        "my mother",
+        "my father",
+        "my parents",
+        "travelled alone",
+        "traveled alone",
+        "solo"
+      ]
     },
-
     "fare_or_price_focus": {
       "group": "extracted",
       "source": "review_text, model extraction",
       "definition": "The fare choice or price motive stated for booking this trip. About why or how they booked, not whether the flight was worth it.",
       "type": "categorical",
-      "used_in": ["persona L3"],
+      "used_in": [
+        "persona L3",
+        "trait subset for H6 (plan.md §5.4)"
+      ],
       "values": {
-        "budget_focused": {"meaning": "Says they chose the flight/airline mainly because it was cheapest, or bought a basic/lowest fare", "prompt_text": "You chose this flight mainly because it was cheap."},
-        "premium":        {"meaning": "Says they paid extra for a higher fare, a paid upgrade or a paid seat (e.g. extra legroom)", "prompt_text": "You paid extra for a better fare or seat."},
-        "award_ticket":   {"meaning": "Says the ticket or upgrade was paid with miles/points", "prompt_text": "You booked this trip with frequent-flyer miles."},
-        "not_mentioned":  {"meaning": "No statement about fare choice or price motive", "prompt_text": null}
+        "budget_focused": {
+          "meaning": "Says they chose the flight/airline mainly because it was cheapest, or bought a basic/lowest fare",
+          "prompt_text": "You chose this flight mainly because it was cheap."
+        },
+        "premium": {
+          "meaning": "Says they paid extra for a higher fare, a paid upgrade or a paid seat (e.g. extra legroom)",
+          "prompt_text": "You paid extra for a better fare or seat."
+        },
+        "award_ticket": {
+          "meaning": "Says the ticket or upgrade was paid with miles/points",
+          "prompt_text": "You booked this trip with frequent-flyer miles."
+        },
+        "not_mentioned": {
+          "meaning": "No statement about fare choice or price motive",
+          "prompt_text": null
+        }
       },
       "missing_code": "not_mentioned",
-      "notes": "A verdict on value ('not worth the money') is an outcome and is never coded here (value_for_money is a rating)."
+      "notes": "A verdict on value ('not worth the money') is an outcome and is never coded here (value_for_money is a rating).",
+      "trigger_words": [
+        "cheap",
+        "cheapest",
+        "budget",
+        "basic economy",
+        "lowest fare",
+        "low fare",
+        "paid upgrade",
+        "paid for an upgrade",
+        "upgraded for",
+        "extra legroom",
+        "award",
+        "redeemed",
+        "redemption",
+        "miles",
+        "points"
+      ]
     },
-
     "overall_rating": {
       "group": "outcome",
       "source": "reviews_clean.csv: overall_rating; persona JSON field 'overall'",
       "definition": "Overall rating of the flight.",
       "type": "integer_range",
-      "range": [1, 10],
-      "used_in": ["primary outcome, H1-H6", "UI forecast"]
+      "range": [
+        1,
+        10
+      ],
+      "used_in": [
+        "primary outcome, H1-H6",
+        "UI forecast"
+      ]
     },
-
     "sub_ratings": {
       "group": "outcome",
       "source": "reviews_clean.csv: seat_comfort, cabin_staff_service, food_beverages, inflight_entertainment, ground_service, wifi_connectivity, value_for_money",
       "definition": "Sub-ratings of parts of the flight. The persona JSON uses the same field names.",
       "type": "integer_range",
-      "range": [1, 5],
-      "fields": ["seat_comfort", "cabin_staff_service", "food_beverages", "inflight_entertainment", "ground_service", "wifi_connectivity", "value_for_money"],
-      "used_in": ["secondary outcomes"]
+      "range": [
+        1,
+        5
+      ],
+      "fields": [
+        "seat_comfort",
+        "cabin_staff_service",
+        "food_beverages",
+        "inflight_entertainment",
+        "ground_service",
+        "wifi_connectivity",
+        "value_for_money"
+      ],
+      "used_in": [
+        "secondary outcomes"
+      ]
     },
-
     "recommended": {
       "group": "outcome",
       "source": "reviews_clean.csv: recommended; persona JSON field 'recommended' (true/false)",
       "definition": "Would recommend the airline.",
       "type": "categorical",
-      "used_in": ["secondary outcome"],
+      "used_in": [
+        "secondary outcome"
+      ],
       "values": {
-        "yes": {"meaning": "Recommends", "prompt_text": null},
-        "no":  {"meaning": "Does not recommend", "prompt_text": null}
+        "yes": {
+          "meaning": "Recommends",
+          "prompt_text": null
+        },
+        "no": {
+          "meaning": "Does not recommend",
+          "prompt_text": null
+        }
       },
       "missing_code": "unknown"
     },
-
     "verified": {
       "group": "observed",
       "source": "reviews_clean.csv: verified (recoded, C4 in data/README.md)",
       "definition": "Skytrax trip verification flag.",
       "type": "categorical",
-      "used_in": ["sample filter / robustness check only; never shown to a persona"],
+      "used_in": [
+        "sample filter / robustness check only; never shown to a persona"
+      ],
       "values": {
-        "verified":     {"meaning": "Marked Trip Verified / Verified Review", "prompt_text": null},
-        "not_verified": {"meaning": "Marked Not Verified / Unverified", "prompt_text": null},
-        "unknown":      {"meaning": "Flag missing or a page artefact", "prompt_text": null}
+        "verified": {
+          "meaning": "Marked Trip Verified / Verified Review",
+          "prompt_text": null
+        },
+        "not_verified": {
+          "meaning": "Marked Not Verified / Unverified",
+          "prompt_text": null
+        },
+        "unknown": {
+          "meaning": "Flag missing or a page artefact",
+          "prompt_text": null
+        }
       }
     }
   }

@@ -78,7 +78,7 @@ The codes below are copied from `taxonomy.json`. If the two ever disagree, `taxo
 - A missed or rebooked connection still means the trip was planned as `connecting`.
 - A technical stop with the same plane → `connecting`.
 - Only a route name ("London to Doha"), with no word on stops → `not_mentioned`.
-- *Note:* this variable is also in the data (`is_connecting`, from the route). It's proposed as an accuracy check of the extractor, not as a persona trait (see `taxonomy.json` notes).
+- *Note:* this variable is also in the data (`is_connecting`, from the route). It's used **only as an accuracy check** of the extractor, never as a persona trait (decided 2026-11-12, plan.md §5.3). Label it anyway: your labels check the check.
 
 ### 2.5 `travel_party`: who they travelled with (this trip)
 
@@ -115,7 +115,7 @@ The codes below are copied from `taxonomy.json`. If the two ever disagree, `taxo
 
 ## 3. Hand-labelling procedure (for the 200 reviews)
 
-1. `03_sample.py` writes `data/derived/handlabel_200.csv`. It shows `raw_row`, `review_header`, `review_text` and one empty column per variable, and nothing else: no airline rating, no model output.
+1. `03_sample.py` writes `data/derived/handlabel_200.csv`: 100 random reviews and 100 "enriched" reviews that contain a trigger word from `taxonomy.json`, shuffled together. It shows `raw_row`, `review_header`, `review_text` and one empty column per variable, and nothing else: no airline rating, no model output. You don't see which half a review is in, so label every review the same way. A trigger word is **not** a label: most hits don't count (G1, G3).
 2. Label **all 200 before opening any model output**. The model labels are written to a separate file you don't open until you're done.
 3. Use only the codes from `taxonomy.json`. Leave nothing empty: use `not_mentioned`.
 4. Add a short note in a `note` column when a case was hard. Hard cases are where codebook rules get improved, and the improvement is logged in plan.md §14.
@@ -123,6 +123,6 @@ The codes below are copied from `taxonomy.json`. If the two ever disagree, `taxo
 
 ## 4. How agreement is measured
 
-For each variable: accuracy and Cohen's κ between your labels and the model's labels (`05_validate_behaviour.py`). A variable with κ < 0.6 is dropped from persona level L3 ([OPEN] threshold, plan.md §13).
+For each variable: accuracy and Cohen's κ between your labels and the model's labels (`05_validate_behaviour.py`). This is reported **separately for the random half** (accuracy under real conditions) and **the enriched half** (enough real cases for a stable κ). A variable with κ < 0.6 on the enriched half is dropped from persona level L3 ([OPEN] threshold, plan.md §13).
 
-**Watch out:** in a first keyword scan, the behaviours are mentioned in only about 1–6% of reviews. So most labels will be `not_mentioned`. With a purely random set of 200, a variable may have only 2–12 real cases, and κ then becomes unstable. A proposed fix (needs approval, changes plan.md §5.3) is to draw half of the 200 at random and half from reviews that contain trigger words, and report κ for both halves.
+**Why the two halves:** a keyword scan found that behaviours are mentioned in only ~1–6% of reviews (~13% contain any trigger word). A purely random 200 would contain too few real cases for a stable κ (decided 2026-11-12, plan.md §5.3).
