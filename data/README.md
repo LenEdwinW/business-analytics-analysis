@@ -1,0 +1,96 @@
+# data/README.md: the data in this project
+
+The data files are git-ignored. This file describes them so the analysis can be understood and rebuilt without them.
+Every count below comes from `results/01_cleaning_log.csv` or `results/01_column_summary.csv`, both written by `src/01_load_clean.py`.
+
+## 1. Raw source: `data/raw/Skytrax Airline Review Data.xlsx`
+
+| | |
+|---|---|
+| Title | Airline Travel Reviews Data (Skytrax) |
+| Authors | Rushikesh Borse, Anirudh Mishra (Great Lakes Institute of Management) |
+| Host | Mendeley Data, version 1, published 25 Mar 2026, DOI [10.17632/vgjk58vf8h.1](https://doi.org/10.17632/vgjk58vf8h.1) |
+| Licence | CC BY 4.0: use allowed with attribution |
+| Original source | Passenger reviews from airlinequality.com (Skytrax). The authors don't describe how they scraped it. |
+| Shape | 1 sheet, 64,740 rows × 19 columns |
+| Review dates | 2015-01-05 to 2025-08-07 |
+| Airlines | 109 (53 with ≥ 300 reviews) |
+| File checksum (MD5) | `afb44191d1002ecc911bcc4975015c2d` (checked 2026-11-12) |
+
+**Known quirks of the raw file**
+- The Mendeley page says the "date of journey" was removed, but `date_flown` is in the file.
+- There are no reviewer names and no reviewer country, so the persona design can't use country (see plan.md §11).
+- Almost every airline's review count is a multiple of 10 (e.g. 5,900, 4,520). The scrape probably took whole pages of 10 reviews and stopped at some point. So the rows are not a random sample of each airline's reviews.
+- `trip_verified` has 9 spellings of yes/no, plus page labels such as "China Southern Ranking".
+- In 3 rows the opening of the review text spilled into `trip_verified`, so `review_text` starts mid-review.
+- 12 review texts end with the page label "⚑ <Airline> Ranking".
+- `route` mixes airport codes (`lhr_to_can`) and city names (`dubai_to_kochi`) and has ~0.2% irregular strings (`mumbai_tojaipur`).
+
+## 2. Cleaned table: `data/derived/reviews_clean.csv`
+
+Made by `src/01_load_clean.py`. One row per review, **64,540 rows × 29 columns**.
+
+### Rows dropped
+
+| Step | Rows before → after | Dropped | Reason |
+|---|---|---|---|
+| C1 | 64,740 → 64,676 | 64 | Exact duplicate rows |
+| C2 | 64,676 → 64,656 | 20 | Same review text posted again, kept first occurrence |
+| C3 | 64,656 → 64,540 | 116 | No overall rating (primary outcome) |
+
+Rows that were kept but repaired are listed in `results/01_flagged_rows.csv` (15 rows) for a manual check.
+
+### Columns
+
+Missing shares are after cleaning (n = 64,540).
+
+| Column | Type | Meaning | Units / coding | Missing |
+|---|---|---|---|---|
+| `raw_row` | int | Row number in the raw file (0 = first data row) | ID | 0% |
+| `airline_name` | text | Airline, Skytrax URL slug | e.g. `british-airways`; 109 values | 0% |
+| `review_date` | date | Date the review was posted | YYYY-MM-DD | 0% |
+| `review_year` | int | Year of `review_date` | 2015–2025 | 0% |
+| `date_flown` | text | Month of travel, as in the raw file | `august_2025` | 4.0% |
+| `flown_month` | date | `date_flown` parsed, first day of the month | YYYY-MM-01 | 4.0% |
+| `overall_rating` | number | Overall rating of the flight. **Primary outcome.** | 1–10, integers | 0% |
+| `recommended` | text | Would recommend the airline | `yes` / `no` | ~0% (1 row) |
+| `seat_comfort` | number | Sub-rating | 1–5 | 5.4% |
+| `cabin_staff_service` | number | Sub-rating | 1–5 | 5.7% |
+| `food_beverages` | number | Sub-rating | 1–5 | 19.5% |
+| `inflight_entertainment` | number | Sub-rating | 1–5 | 32.7% |
+| `ground_service` | number | Sub-rating | 1–5 | 7.0% |
+| `wifi_connectivity` | number | Sub-rating | 1–5 | 63.4% |
+| `value_for_money` | number | Sub-rating | 1–5 | ~0% |
+| `type_of_traveller` | text | Trip purpose and party | `solo_leisure`, `couple_leisure`, `family_leisure`, `business` | 3.8% |
+| `seat_type` | text | Cabin class flown | `economy_class`, `premium_economy`, `business_class`, `first_class` | 0.05% |
+| `route` | text | Route as in the raw file | `origin_to_destination[_via_stop]` | 4.2% |
+| `origin` | text | Parsed from `route` (code or city name) | lower case | 4.4% |
+| `destination` | text | Parsed from `route` | lower case | 4.4% |
+| `via` | text | Stopover, if any | lower case | 67.6% (mostly direct flights) |
+| `is_connecting` | bool | Route has a `_via_` stop | True / False; missing if no route | 4.2% |
+| `aircraft` | text | Aircraft type, free text | e.g. `Boeing 787` | 56.7% |
+| `verified` | text | Skytrax verification flag, recoded (C4) | `verified`, `not_verified`, `unknown` | 0% |
+| `review_header` | text | Review title | free text | 0% |
+| `review_text` | text | Review body; artefacts removed (C5, C6) | free text | 0.2% |
+| `has_text` | bool | `review_text` present and non-empty | True / False | 0% |
+| `flag_text_in_verified` | bool | Opening of the review spilled into the verified field (C7) | True / False | 0% |
+| `flag_ranking_artefact` | bool | Text ended with "⚑ … Ranking" (removed) | True / False | 0% |
+
+`trip_verified` (raw) is replaced by `verified`. The raw sub-rating names `food__beverages` and `wifi__connectivity` are renamed to single underscores.
+
+### Cleaning choices (AGENTS.md rule 4)
+
+- **C1** Drop exact duplicates.
+- **C2** Drop repeated review texts and keep the first. The same text posted twice (sometimes under two airlines, e.g. AirAsia and AirAsia X) is one experience.
+- **C3** Drop rows without an overall rating.
+- **C4** Recode the verified flag. Anything with "not verified" or "unverified" becomes `not_verified`. Anything else containing "verified" becomes `verified`. Everything else, including page labels and missing values, becomes `unknown`.
+- **C5** Remove the "⚑ … Ranking" suffix from texts.
+- **C6** Remove a leading "Trip Verified |" or "Not Verified |" prefix from texts.
+- **C7** Keep and flag rows whose text spilled into the verified field. The text isn't rebuilt.
+- **C8** Parse `date_flown` and split `route`. Irregular route strings get missing origin and destination.
+- Rows without review text are kept (ratings still usable) and marked `has_text = False`.
+
+## 3. Planned files (not yet created)
+
+- `data/raw/airline_attributes.csv`: one row per sampled airline (plan.md §4.2). The agent drafts it, and the user checks it and copies it here.
+- `data/derived/model_calls.jsonl`: log of every model call (prompt, output, model, seed).

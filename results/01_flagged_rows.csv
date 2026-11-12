@@ -1,0 +1,16 @@
+raw_row,airline_name,review_date,review_header,flag_text_in_verified,flag_ranking_artefact
+5605,air-china,2015-09-11,"""passengers downright vile on this flight""",False,True
+15810,china-southern-airlines,2015-09-24,"""very attentive and dedicated cabin staff""",False,True
+15811,china-southern-airlines,2015-09-23,""" would recommend China Southern""",False,True
+16680,thai-airways,2015-09-11,"""didn't want to get off the plane""",False,True
+16681,thai-airways,2015-09-11,""" a very good experience""",False,True
+19351,cathay-pacific-airways,2015-09-11,"""Cathay Pacific is our airline of choice""",False,True
+27874,british-airways,2015-09-23,"""flight experience was great""",False,True
+27898,british-airways,2015-09-11,"""Boeing 777-200 needs replacing soon""",False,True
+27899,british-airways,2015-09-11,"""overall a comfortable short flight""",False,True
+27900,british-airways,2015-09-11,"""even US carriers offer superior seating""",False,True
+40411,air-canada,2015-09-24,"""hot meal served was terrible""",False,True
+53910,united-airlines,2019-11-12,"""just strung us along all day""",True,False
+61843,qatar-airways,2025-03-18,"“could have just let me move""",True,False
+61844,qatar-airways,2025-03-18,“Indigo service not up to expectations”,True,False
+63882,qatar-airways,2015-09-24,"""best and widest ever seats""",False,True

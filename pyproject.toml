@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.14"
 dependencies = [
     "matplotlib>=3.11.2",
+    "openpyxl>=3.1.5",
     "pandas>=3.1.1",
     "statsmodels>=0.15.0",
 ]
@@ -19,3 +20,9 @@ my-analysis = "my_analysis:main"
 [build-system]
 requires = ["uv_build>=0.13.7,<0.14.0"]
 build-backend = "uv_build"
+
+[tool.uv]
+# Scripts in src/ are run as files, not as an installed package. Without this,
+# uv rebuilds the placeholder package on every `uv run`, and OneDrive creates
+# conflict copies ("... 2.dist-info") that break uv.
+package = false

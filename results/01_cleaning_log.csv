@@ -1,0 +1,5 @@
+step,rows_before,rows_after,dropped,reason
+load,64740,64740,0,"read Skytrax Airline Review Data.xlsx, 19 raw columns"
+C1,64740,64676,64,exact duplicate rows
+C2,64676,64656,20,"repeated review text, kept first occurrence"
+C3,64656,64540,116,missing overall rating
