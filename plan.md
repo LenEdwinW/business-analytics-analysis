@@ -147,8 +147,8 @@ Each script writes its tables into `results/<script name>/`, so every number tra
 |---|---|---|
 | `01_clean_reviews.py` | Load the raw xlsx, deduplicate, recode, strip artefacts, parse route and dates | `data/derived/reviews_clean.csv` ✅ |
 | `02_add_haul.py` | Route distance and haul class via OurAirports | `data/derived/route_haul.csv` ✅ |
-| `03_describe.py` | First data report: counts, distributions, missing values | `results/03_describe/data_report.md` |
-| `04_sample.py` | Choose the 30 airlines, draw the 3,000 reviews, draw the 200 hand-label reviews, draft the airline business-model table | `data/derived/sample.csv`, `handlabel_200.csv`, `airline_business_model_draft.csv` |
+| `03_describe.py` | First data report: counts, distributions, missing values | `results/03_describe/data_report.md` ✅ |
+| `04_sample.py` | Choose the 30 airlines, draw the 3,000 reviews, draw the 200 hand-label reviews, draft the airline business-model table | `data/derived/sample.csv`, `handlabel_200.xlsx` (dropdowns from the taxonomy), `airline_business_model_draft.csv` ✅ |
 | `05_extract_behaviour.py` | Extract the 3 traits (local model, logged, checked against the taxonomy) | `data/derived/behaviour.csv` |
 | `06_check_behaviour.py` | Hand labels vs. model labels; leakage regression | `results/06_check_behaviour/` |
 | `07_make_personas.py` | Build L2 and L3 prompts; leak check | `data/derived/prompts.jsonl` |
@@ -191,6 +191,7 @@ Each script writes its tables into `results/<script name>/`, so every number tra
 - A real person rates after flying; the model imagines the flight.
 - The model may have read some of these reviews in training (the optional memorisation check in §9 would test this).
 - An 8B local model is weaker than large hosted models; the results may not hold for the strongest models.
+- Only 4 of the 30 airlines are low-cost (6 incl. hybrid), so the full-service vs. low-cost gap (H3) rests on few airlines.
 - Haul is unknown for ~8% of reviews (ambiguous or unmatched place names).
 - Reviews per airline come in whole pages of 10, so they are not a random sample of each airline's reviews.
 
@@ -229,3 +230,4 @@ Each script writes its tables into `results/<script name>/`, so every number tra
 | 2026-11-12 | Local model `llama3.1:8b` | User |
 | 2026-11-12 | Haul via OurAirports; stratified hand labels (100 random + 100 enriched); richness test on the trait subset | User |
 | 2026-11-12 | **v0.4 lean scope:** H1–H5 as above; L2 + L3 only; airline always named; no second model (fresh-session re-run instead); 3 behaviours, extracted for all 3,000; L3 only for the trait subset; airline table = business model only; calibration and UI optional. Reason: keep the project at the brief's size so every part can be checked | User |
+| 2026-11-12 | `docs/taxonomy.json` v1.0 and `docs/codebook.md` v1.0 frozen (before any model label and before sampling) | User |

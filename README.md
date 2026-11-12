@@ -14,7 +14,8 @@ my-analysis/
 │
 ├── docs/            definitions written by hand (with the agent), not generated
 │   ├── taxonomy.json    every category and its allowed codes; scripts and prompts read it
-│   └── codebook.md      labelling rules for the 3 behaviours (for the 200 hand labels and the model)
+│   ├── codebook.md      labelling rules for the 3 behaviours (for the 200 hand labels and the model)
+│   └── hand_checks.md   the user's hand tasks and what they found (verification evidence)
 │
 ├── data/
 │   ├── README.md        every data file and column: meaning, units, missing share, cleaning rules
@@ -24,12 +25,14 @@ my-analysis/
 ├── src/             the analysis, one script per step, numbered in run order
 │   ├── 01_clean_reviews.py   raw reviews → data/derived/reviews_clean.csv
 │   ├── 02_add_haul.py        route distances → data/derived/route_haul.csv
-│   └── 03_describe.py        first data report (describes only, changes no data)
+│   ├── 03_describe.py        first data report (describes only, changes no data)
+│   └── 04_sample.py          30 airlines × 100 reviews; the 200 hand-label reviews
 │
 ├── results/         tables and figures; one subfolder per script, named like the script
 │   ├── 01_clean_reviews/     cleaning log, column summary, rows flagged for a hand check
 │   ├── 02_add_haul/          match rates, 30-route sample for the hand check
-│   └── 03_describe/          data_report.md, tables per airline and segment, 3 figures
+│   ├── 03_describe/          data_report.md, tables per airline and segment, 3 figures
+│   └── 04_sample/            sample vs. eligible per segment; size of the hand-label halves
 │
 ├── pyproject.toml   Python dependencies (managed by uv)
 ├── uv.lock          exact versions of every package (the reproducibility record)
@@ -44,6 +47,7 @@ uv sync                                   # install the exact package versions
 uv run python src/01_clean_reviews.py     # then each script in number order
 uv run python src/02_add_haul.py
 uv run python src/03_describe.py
+uv run python src/04_sample.py
 ```
 
 Both raw files must be in `data/raw/` first (see `data/README.md`). The local model runs through Ollama (`llama3.1:8b`).

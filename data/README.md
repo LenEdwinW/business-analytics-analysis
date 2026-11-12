@@ -123,5 +123,14 @@ Made by `src/02_add_haul.py`. There's one row per distinct `route` (36,223 route
 ## 5. Planned files (not yet created)
 
 - `data/raw/airline_business_model.csv`: one row per sampled airline (full-service / low-cost / hybrid, with a source URL). The agent drafts it in `data/derived/`, and the user checks it and copies it into `data/raw/`.
-- `data/derived/sample.csv`, `handlabel_200.csv`, `behaviour.csv`, `prompts.jsonl`, `synthetic.csv` (plan.md §8).
+- `data/raw/handlabels_200.xlsx`: the user's 200 hand labels (saved here by the user when finished).
+- `data/derived/behaviour.csv`, `prompts.jsonl`, `synthetic.csv` (plan.md §8).
+
+## 6. Sample files (made by `src/04_sample.py`)
+
+- `sample.csv`: the 3,000 sampled reviews (30 airlines × 100), with all columns of `reviews_clean.csv` plus `distance_km` and `haul`.
+- `handlabel_200.xlsx`: 200 reviews to label by hand (`label_id`, airline, title, text, 3 dropdown columns, `note`).
+- `handlabel_200_key.csv`: `label_id`, `raw_row`, `half` (random / enriched). Not to be opened while labelling.
+- `airline_list.csv`: the 30 sampled airlines.
+- `airline_business_model_draft.csv`: agent's draft (`business_model`, `source_url`, `agent_confidence`, `agent_note`, `user_checked`).
 - `data/derived/model_calls.jsonl`: log of every model call (prompt, output, model, seed).

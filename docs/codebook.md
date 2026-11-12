@@ -1,6 +1,6 @@
 # codebook.md: how to label pre-flight behaviours in a review
 
-**Version 0.2-draft (2026-11-12). Not frozen.** It is frozen together with `docs/taxonomy.json` before any model label is seen (plan.md §5.3).
+**Version 1.0, FROZEN on 2026-11-12** together with `docs/taxonomy.json`, before any model label was seen (plan.md §5.3). A rule may be clarified after the hand-labelling (from your `note` column), but every change is logged in plan.md §14 with the reason.
 
 This codebook covers the **3 extracted behaviours** in `docs/taxonomy.json`. It does two jobs:
 1. the **200 hand labels** (you, before seeing any model label), and
