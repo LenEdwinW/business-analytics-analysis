@@ -1,140 +1,171 @@
 # plan.md: Synthetic passengers vs. real passengers
 
-> Status: **DRAFT v0.1** (2026-11-10). Nothing here is final until the user approves it.
-> The items marked **[OPEN]** need a decision before the code that depends on them is written.
+> Status: **DRAFT v0.2** (2026-11-12). It includes the professor's feedback of 2026-11-11 (§0) and the user's decisions so far (§14).
+> Items marked **[OPEN]** need a decision before the code that depends on them is written.
 > Under AGENTS.md rule 4, any change to this file needs the user's approval first.
+
+---
+
+## 0. Professor feedback (2026-11-11) and how this plan responds
+
+| Feedback | Response in this plan |
+|---|---|
+| "Sounds like a plan." | The core design is kept. |
+| Use an open-source model (Mistral, Qwen, Llama) if possible; otherwise Claude Haiku is fine. | The primary model is a local open-source model run through Ollama; Claude Haiku 5.5 is the second model (§5.5). |
+| "Be explicit on the technique." Q1: will you draw demographic variables from a joint distribution? | Yes: personas come from the **empirical joint distribution**, by sampling whole real reviewer profiles, never independent variables (§5.2). |
+| Q2: how will you derive behavioural variables for the personas? | Pre-flight behaviours are extracted from the review text with a codebook and 200 hand labels (§5.3). Persona richness becomes an experiment (§5.4, H6). |
 
 ---
 
 ## 1. Value proposition
 
-> We help **airlines and aviation product teams** decide **whether AI-generated "synthetic passengers" can be trusted to predict how real passengers will rate a new product (a new route, cabin, or airline) before any real passenger has flown it** by **testing synthetic passengers against tens of thousands of real Skytrax reviews, measuring exactly where they are accurate and where they mislead, and turning that error into a calibrated forecast tool.**
+> We help **airlines and aviation product teams** decide **whether AI-generated "synthetic passengers" can be trusted to predict how real passengers will rate a new product (a new route, cabin, or airline) before any real passenger has flown it** by **testing synthetic passengers against thousands of real Skytrax reviews, measuring exactly where they are accurate and where they mislead, and turning that error into a calibrated forecast tool.**
 
-**Why it matters.** Passenger surveys and product tests are slow and expensive, and they are impossible before launch. Vendors now sell LLM "personas" as a cheap substitute. Before relying on them, a company needs to know three things: how biased they are, for which passenger segments, and for what kind of question (ranking options vs. predicting levels vs. predicting how much passengers disagree).
+**Why it matters.** Passenger surveys are slow and expensive, and they are impossible before launch. Vendors now sell LLM "personas" as a cheap substitute. Before relying on them, a company needs to know three things: how biased they are, for which segments, and for what kind of question (ranking options vs. predicting levels vs. predicting how much passengers disagree).
 
-**Brief alignment.** This is idea 12 in the brief, "Synthetic customers": *"Personas matching your real respondents answer the same survey; you compare their answers with the real ones."* The relevant readings are set C (Argyle et al. 2023; Bisbee et al. 2024; Wang, Morgenstern & Dickerson 2025; Brand, Israeli & Ngwe).
+**Brief alignment.** This is idea 12, "Synthetic customers": *"Personas matching your real respondents answer the same survey; you compare their answers with the real ones."* The relevant readings are set C (Argyle et al. 2023; Bisbee et al. 2024; Wang, Morgenstern & Dickerson 2025; Brand, Israeli & Ngwe).
 
 ---
 
 ## 2. Research question
 
-**Main question.** How closely do LLM-generated synthetic passengers reproduce real passengers' ratings of airlines, in average level, spread, ranking of airlines, and differences between passenger segments?
+**Main question.** How closely do LLM-generated synthetic passengers reproduce real passengers' ratings of airlines, in average level, spread, ranking of airlines, and differences between passenger segments? And does giving personas more behavioural detail make them more accurate?
 
 **Sub-questions.**
 1. Are synthetic ratings systematically higher or lower than real ones? (bias)
 2. Do synthetic passengers disagree with each other as much as real ones do? (spread)
 3. Do synthetic passengers rank airlines in the same order as real ones? (ranking)
-4. Do they reproduce real differences between segments, e.g. business vs. economy class or low-cost vs. full-service? (segment gaps)
+4. Do they reproduce real segment differences, e.g. business vs. economy class or low-cost vs. full-service? (segment gaps)
 5. Does the model do better when it knows the airline's name? (memorisation vs. reasoning)
-6. After a correction learned on some airlines, how accurate are forecasts for airlines the correction never saw? (usefulness for "new" products)
+6. Do richer personas (more context, then pre-flight behaviours) reduce the error? (persona richness)
+7. After a correction learned on some airlines, how accurate are forecasts for airlines the correction never saw? (usefulness for "new" products)
 
 ---
 
 ## 3. Theory and hypotheses
 
-LLMs learn an "average" voice from text. When asked to role-play a person, they tend to be **agreeable and positive** and to give **typical, low-variance answers**. They reproduce **stereotypes of groups** better than the real variation within groups. They do carry **real knowledge about well-known brands**, but that knowledge may be memorised from reviews rather than reasoned out.
+LLMs learn an "average" voice from text. When asked to role-play a person, they tend to be **agreeable and positive** and to give **typical, low-variance answers**. They reproduce **stereotypes of groups** better than the real variation within groups. They do carry **real knowledge about well-known brands**, but that knowledge may be memorised rather than reasoned out. Conditioning on richer individual backstories can improve how well they match real people (Argyle et al. 2023).
 
 | # | Hypothesis | Grounded in |
 |---|---|---|
 | H1 | Synthetic overall ratings are **higher** than real ones (positivity bias). | General sycophancy and positivity finding; Brand et al. |
 | H2 | Synthetic ratings have a **smaller spread** (SD ratio < 1). | Bisbee et al. (2024) |
-| H3 | Real **segment gaps** (e.g. business vs. economy, full-service vs. low-cost) are **reproduced in direction but compressed in size**. | Wang et al. (2025); Argyle et al. (2023) |
-| H4 | Synthetic passengers **rank airlines similarly** to real passengers (high rank correlation). | Argyle et al. (2023): aggregate patterns are reproduced |
+| H3 | Real **segment gaps** are **reproduced in direction but compressed in size**. | Wang et al. (2025); Argyle et al. (2023) |
+| H4 | Synthetic passengers **rank airlines similarly** to real ones. | Argyle et al. (2023) |
 | H5 | Accuracy is **higher when the airline is named** than when it is anonymised. | Memorisation of public reviews |
+| H6 | **Richer personas are more accurate:** error(L3) < error(L2) < error(L1). | Argyle et al. (2023), backstory conditioning |
 
 ### What would prove us wrong (pre-specified)
-Hypotheses are judged on 95% confidence intervals from a bootstrap clustered by airline (see §6).
+All tests use 95% confidence intervals from a cluster bootstrap by airline (§6).
 - **H1 is rejected** if the CI of the mean paired difference (synthetic minus real) includes 0 or is negative.
 - **H2 is rejected** if the CI of the SD ratio includes or exceeds 1.
-- **H3 is rejected** if the synthetic segment gap is the same size as the real one (the CI of the ratio of gaps includes 1) or has the opposite sign.
+- **H3 is rejected** if the synthetic gap is the same size as the real one (the CI of the ratio of gaps includes 1) or has the opposite sign.
 - **H4 is rejected** if Spearman's ρ between real and synthetic airline means is below **0.5**.
 - **H5 is rejected** if the error with names is not lower than without names (CI of the difference includes 0).
+- **H6 is rejected** if the CI of the MAE difference L2 − L3 includes 0 or is negative; the same test applies separately to L1 − L2.
 
 **Overall verdict rule, fixed in advance:**
 - Synthetic passengers are **"usable for ranking"** if ρ ≥ 0.7 on the held-out airlines.
 - They are **"usable for level forecasts"** only if, after calibration, the held-out MAE of airline mean scores is ≤ 0.5 points on the 1–10 scale.
 - They are **"usable as a survey replacement"** only if, in addition, H2 and H3 are rejected (meaning spread and segment gaps are reproduced).
 
-[OPEN] Confirm the thresholds 0.5 / 0.7 / 0.5 points.
+[OPEN] Confirm the thresholds ρ 0.5 / 0.7 and MAE 0.5.
 
 ---
 
 ## 4. Data
 
-### 4.1 Main dataset: Skytrax airline reviews
-- **Source.** Kaggle "Airline Reviews" (user *juhibhojani*), scraped from airlinequality.com. The description says it has ~23,171 rows and 20 columns.
-- **Alternative.** Mendeley Data "Airline Travel Reviews Data (Skytrax)", 64k+ reviews, published 2026. It is newer, which matters for §6.6.
-- **[OPEN]** Which file goes into `data/raw/`? The licence must be checked on the download page and written here.
-- **Expected columns** (to be verified on download; nothing below has been confirmed yet):
-  - airline name, review date, date flown, verified flag
+### 4.1 Main dataset: Skytrax airline reviews (Mendeley) — decided
+- **Source.** Mendeley Data, "Airline Travel Reviews Data (Skytrax)", ~64k reviews, published 2026 (https://data.mendeley.com/datasets/vgjk58vf8h). It was chosen over the Kaggle version because it is larger and newer, which allows the memorisation check in §6.
+- **[TO VERIFY ON DOWNLOAD]** the licence, the exact columns, the missing-value shares and the date range. All are recorded in `data/README.md`.
+- **Expected columns** (from Skytrax-derived datasets generally; not yet confirmed for this file):
+  - airline, review date, date flown, verified flag
   - type of traveller (solo leisure, couple leisure, family leisure, business)
-  - seat type (economy, premium economy, business, first)
-  - route (origin → destination), aircraft
-  - overall rating (1–10)
-  - sub-ratings (1–5): seat comfort, cabin staff service, food and beverages, inflight entertainment, ground service, wifi and connectivity, value for money
-  - recommended (yes/no)
-  - review title and review text
-- **Privacy.** If a reviewer-name column exists, it is dropped in the first script. Review text is **never sent to a model**; it is used only for optional local comparisons.
+  - seat type, route, aircraft, possibly reviewer country
+  - overall rating (1–10), sub-ratings (1–5), recommended (yes/no)
+  - review title and text
+- **If key columns are missing** (traveller type, seat type, overall rating), we fall back to the Kaggle juhibhojani dataset. That fallback needs the user's approval.
+- **Privacy.** Reviewer names are dropped in the first script.
 
-### 4.2 Supplementary table: airline attributes (built by us)
-`data/raw/airline_attributes.csv` holds one row per airline in the sample. It is compiled by the user, with a source for each value, and the agent does not edit it.
-
-- `business_model`: full-service / low-cost / hybrid
-- `alliance`: Star / oneworld / SkyTeam / none
-- `home_region`
-- `hub`
-- `source_url`
-
-The purpose is to describe an airline to the model **without its name** (the anonymised condition and the "new airline" use case).
+### 4.2 Supplementary table: airline attributes
+One row per sampled airline: `business_model` (full-service / low-cost / hybrid), `alliance`, `home_region`, `hub`, `source_url`.
+- **Workflow (decided).** The agent drafts it to `data/derived/airline_attributes_draft.csv` with a source URL for each row. The user checks every row and copies the final file into `data/raw/airline_attributes.csv` (the agent never writes to `data/raw/`).
 
 ### 4.3 Data documentation
-`data/README.md` will list every column with its meaning, units, missing-value share and coding. It is a deliverable for the 9 Nov session and gets referenced from AGENTS.md.
+`data/README.md` lists every column with its meaning, units, missing-value share and coding, and is referenced from AGENTS.md. `codebook.md` defines the behavioural categories (§5.3).
 
 ---
 
 ## 5. Design
 
-### 5.1 Unit of analysis and matched-pair design
-Each sampled **real review = one real passenger**. For each one we create **one synthetic passenger with exactly the same observable attributes**:
-- airline, or its anonymised profile
-- route and haul (short or long)
-- seat type
-- traveller type
-- month and year flown
-- aircraft, if available
+### 5.1 Unit of analysis
+Each sampled **real review = one real passenger**. Each one gets a **synthetic twin** that answers the same questionnaire: overall 1–10, 7 sub-ratings 1–5, and recommended yes/no. The comparison is **paired**: the same situation, a real answer and a synthetic answer.
 
-The synthetic passenger answers the **same questionnaire**: overall 1–10, the 7 sub-ratings 1–5, and recommended yes/no. This gives a **paired** comparison: same situation, real vs. synthetic answer.
+### 5.2 Persona construction, part 1: observed attributes from the joint distribution (prof Q1)
+- **Technique: empirical joint distribution, not independent draws.** Drawing each trait separately would create impossible people, such as a "family traveller in first class on a 1-hour domestic flight". So persona traits are always taken **together from one real reviewer**. This keeps all the real correlations between traveller type, seat class, route, haul and country.
+- **Validation (graded analysis).** Every persona is a **digital twin** of one sampled reviewer. Its traits are exactly that reviewer's observed attributes.
+- **New-product simulator.** Personas are drawn by **conditional bootstrap**: real reviewer profiles are resampled with replacement (seeded) from reviews of *comparable* products, meaning the same haul, seat type and airline business model. This is a draw from the empirical joint distribution, conditioned on the product type.
+- **Demographics not in the data** (age, gender, income) are **not invented**, because they could not be validated. This is a stated limitation (§11). Importing them from an outside joint distribution, such as passenger surveys, is possible future work, but it is not known yet whether good public tables exist.
 
-### 5.2 Sample
-- **Airlines.** The [OPEN] **30** airlines with the most reviews, chosen to include both full-service and low-cost carriers.
-- **Reviews.** Stratified by airline × seat type × traveller type; target [OPEN] **~1,500** real reviews (≈ 50 per airline).
-- **Pilot.** 50 reviews first, to check parsing, prompt behaviour and the real cost per call. The full run starts only after the user approves.
-- **Seed.** `SEED = 20595` for all sampling and bootstrapping.
+### 5.3 Persona construction, part 2: behavioural variables from text (prof Q2)
+- **Technique.** A model reads each review in the behaviour subsample (§5.6) and extracts **only stable traits that held *before* the flight**. The categories come from `codebook.md`; "not mentioned" is a valid value. Draft categories:
+
+| Variable | Values |
+|---|---|
+| `flying_frequency` | first-time flyer / occasional / frequent / not mentioned |
+| `loyalty_status` | member with status / member / none mentioned |
+| `airline_familiarity` | first time on this airline / repeat customer / not mentioned |
+| `itinerary` | direct / connecting / not mentioned |
+| `travel_party` | with children / with elderly or reduced-mobility person / adults only / not mentioned |
+| `fare_or_price_focus` | budget-focused / premium / award ticket / not mentioned |
+
+- **Never extracted:** anything about the flight experience itself (delays, food, staff, comfort, lost bags). That is the outcome, and giving it to the persona would leak the answer.
+- **Verification.** The user hand-labels **200 reviews** with the codebook **before seeing any model labels**. Agreement is reported per variable (accuracy and Cohen's κ); a variable with κ < 0.6 is dropped from L3. [OPEN] confirm κ 0.6.
+- **Leakage test.** What people mention can carry their mood, e.g. "Gold member for 20 years, never again". We regress the real rating on the extracted traits, then on the L2 attributes. If the traits add more than **0.10** R² on top of the L2 attributes, L3 is flagged as possibly leaking outcome information, and the L3 results are reported with that caveat.
+- **Extraction model.** The same local model as §5.5, run at temperature 0 so the extraction is deterministic. Every call is logged.
+
+### 5.4 Persona richness levels (experiment for H6)
+| Level | What the persona knows |
+|---|---|
+| **L1 Minimal** | traveller type + seat type |
+| **L2 Context** | L1 + route, haul, month/year flown, aircraft, reviewer country (if available) |
+| **L3 Behavioural** | L2 + pre-flight behaviours from §5.3 |
+
+Every level also gets the airline: its name (named condition) or its profile from §4.2 (anonymised condition).
+
+### 5.5 Models
+- **Primary model: a local open-source model via Ollama** (professor's preference). It is a Qwen, Llama or Mistral model in the 7–8B range, which fits the user's M2 MacBook with 16 GB of RAM.
+  - [OPEN] The exact model tag and version are chosen after the pilot and **written here before the main run**.
+  - Settings: temperature **0.8** for persona answers (not 0, so natural spread is possible; [OPEN] confirm 0.8), a **fixed seed per call** (derived from the review ID), and JSON output. Local weights with fixed seeds make the run exactly reproducible.
+- **Second model: `claude-haiku-5-5`** via the Anthropic API (professor-approved). It repeats the main run (§5.6).
+  - This model does not accept custom temperature settings, so its default sampling is used and recorded. Its exact reproducibility comes from the call cache.
+  - [OPEN] effort level `low` (cheap, enough for a short rating task) vs. the default `medium`.
+  - Estimated cost: a few dollars at most; measured in the pilot.
+- **Prompt.** A fixed template in `src/prompts/persona_v1.txt`. It contains only persona and flight attributes, never a real rating or review text. The output is strict JSON: `{"overall": int, "seat_comfort": int, ..., "recommended": bool, "short_review": str}`.
+- **Leak check.** A script asserts that no persona prompt contains any real rating value or any review text.
+- **Logging and cache.** Every call is appended to `data/derived/model_calls.jsonl` with: timestamp, model and version, parameters, seed, full prompt, raw response, parsed result and review ID. A call that already exists in the log is never re-sent.
+- **Key.** `ANTHROPIC_API_KEY` lives only in `.env` (git-ignored).
+
+### 5.6 Sample and call budget — decided
+- **Main sample.** **30 airlines, ~3,000 reviews** (~100 per airline), stratified by airline × seat type × traveller type. Seed `20595`.
+- **Behaviour subsample.** 1,000 of the 3,000 (seeded) for the richness experiment. The 200 hand-label reviews are drawn from these 1,000.
+- **Pilot.** 50 reviews to measure parsing, prompt behaviour, local speed and API cost. The full runs start only after the user approves.
 - **Row counts.** Every filter prints rows before and after, and the reason (AGENTS.md rule 2).
 
-### 5.3 Conditions
-| Condition | What the model sees about the airline | Purpose |
-|---|---|---|
-| **A: Named** | Airline name + persona + flight details | Best case; tests memorisation (H5) |
-| **B: Anonymised** | Airline profile from §4.2 (business model, alliance, region) + persona + flight details, **no name** | Realistic "new airline / new product" case |
+| Run | Reviews | Conditions | Calls |
+|---|---|---|---|
+| Main, local model | 3,000 | L2 × {named, anonymised} | 6,000 |
+| Richness, local model | 1,000 | L1, L3 × anonymised (L2 reused from the main run) | 2,000 |
+| Behaviour extraction, local model | 1,000 | — | 1,000 |
+| Second model, Haiku 5.5 | 3,000 | L2 × {named, anonymised} | 6,000 |
 
-1,500 reviews × 2 conditions ≈ **3,000 model calls** for the primary model.
+The local runs take several hours, so they run overnight in the background; the pilot measures the actual time.
 
-### 5.4 Model and prompt
-- **Primary model:** [OPEN] e.g. `claude-haiku-5-5`, called through the Anthropic API.
-- **Second model:** [OPEN] e.g. `claude-sonnet-5-5`, for the brief's "same question with another model" check.
-- **The exact model IDs are written here BEFORE the first call** (brief requirement).
-- **Sampling.** Default temperature, **not 0**. A temperature of 0 would remove all spread and make the H2 test unfair. The exact settings are recorded in every log entry.
-- **Prompt.** A fixed template stored in `src/prompts/persona_v1.txt`. It contains only the persona and flight attributes and never any real rating or review text. The output is strict JSON: `{"overall": int, "seat_comfort": int, ..., "recommended": bool, "short_review": str}`.
-- **Leak check.** A script asserts that no prompt contains any real rating value or review text.
-- **Logging.** Every call is appended to `data/derived/model_calls.jsonl` with: timestamp, model ID, parameters, full prompt, raw response, parsed result and review ID. Calls are **cached**: a review/condition/model combination that already exists is never re-sent. This makes the analysis exactly reproducible from the log.
-- **Key.** The API key lives only in `.env` (git-ignored).
-
-### 5.5 Calibration (for the "new product" forecast)
-- **Split by airline.** 15 calibration airlines and 15 held-out airlines (seeded). Splitting by airline mimics forecasting an airline the correction has never seen.
-- **Correction.** A simple linear map, real = a + b × synthetic, fitted on the calibration airlines. This is a two-parameter correction, not a machine-learning model.
-- **Evaluation.** Applied to the held-out airlines; report MAE, bias and ρ.
-- [OPEN] Fit the correction overall or per seat type.
+### 5.7 Calibration (for the "new product" forecast)
+- **Split by airline.** 15 calibration and 15 held-out airlines (seeded), which mimics forecasting airlines the correction has never seen.
+- **Correction.** A linear map, real ≈ a + b × synthetic, fitted on the calibration airlines. This is a two-parameter correction, not a machine-learning model.
+- **Evaluation.** On the held-out airlines: MAE, bias and ρ.
+- [OPEN] Fit the correction overall (recommended, with a per-seat-type version as a robustness check) or per seat type.
 
 ---
 
@@ -142,29 +173,31 @@ The synthetic passenger answers the **same questionnaire**: overall 1–10, the 
 
 | Step | Metric | Hypothesis |
 |---|---|---|
-| 6.1 Bias | Mean paired difference (synthetic − real) in overall rating; same for each sub-rating; recommended share | H1 |
-| 6.2 Spread | SD ratio (synthetic SD / real SD), overall and within each airline × seat cell; plus the distribution plot | H2 |
-| 6.3 Ranking | Spearman ρ between real and synthetic airline mean ratings | H4 |
-| 6.4 Segment gaps | Real vs. synthetic gap for business vs. economy class, full-service vs. low-cost, business traveller vs. leisure; ratio of gaps | H3 |
-| 6.5 Named vs. anonymised | Error metrics in condition A vs. B | H5 |
-| 6.6 Memorisation check (optional) | Accuracy for flights before vs. after the model's training cutoff, if the data covers recent dates | H5 (extra) |
-| 6.7 Calibration | Held-out MAE, bias and ρ after correction | Verdict rule |
-| 6.8 Second model | Repeat 6.1–6.4 with the second model; explain any differences | Brief requirement |
+| 6.1 Bias | Mean paired difference (synthetic − real) in overall rating; the same for each sub-rating; recommended share | H1 |
+| 6.2 Spread | SD ratio (synthetic SD / real SD), overall and within each airline × seat cell; distribution plots | H2 |
+| 6.3 Ranking | Spearman ρ between real and synthetic airline means | H4 |
+| 6.4 Segment gaps | Real vs. synthetic gap for business vs. economy, full-service vs. low-cost, business vs. leisure traveller; ratio of gaps | H3 |
+| 6.5 Named vs. anonymised | Error metrics in the named vs. anonymised condition | H5 |
+| 6.6 Persona richness | MAE, bias and SD ratio for L1 vs. L2 vs. L3 on the behaviour subsample | H6 |
+| 6.7 Memorisation check | Accuracy for flights before vs. after each model's training cutoff (enabled by the 2026 Mendeley data) | H5 (extra) |
+| 6.8 Calibration | Held-out MAE, bias and ρ after correction | Verdict rule |
+| 6.9 Second model | Repeat 6.1–6.5 with Haiku 5.5; explain any differences | Brief requirement |
 
-- **Inference.** Confidence intervals come from a **cluster bootstrap by airline** (2,000 resamples, seed fixed), because reviews of the same airline are not independent.
-- **No causal claims.** This is a measurement-validity study, so it compares answers; it does not estimate the effect of anything (AGENTS.md rule 6).
+- **Inference.** Cluster bootstrap by airline, 2,000 resamples, seed `20595`.
+- **No causal claims.** This is a measurement-validity study. H6 compares persona designs on the same reviews, which is a controlled comparison of prompts, not a causal claim about passengers (AGENTS.md rule 6).
 
 ---
 
 ## 7. Verification plan (20% of the grade)
 
-1. **Parsing check.** 30 random rows in `data/derived/reviews_clean.csv` are compared by hand with the raw file.
-2. **Leak check.** An automated assertion confirms no real rating appears in any prompt, and 10 prompts are read by hand.
-3. **Headline number recomputed without the agent.** The mean paired difference and ρ are recomputed in a spreadsheet from `results/pairs.csv`.
-4. **Fresh-session re-run.** A new agent session runs the analysis from `plan.md` alone; the differences are documented.
-5. **Second model.** As in §6.8.
-6. **Critic pass.** A fresh session audits the scripts line by line; the user decides which criticisms hold.
-7. **Every model answer is traceable** in `model_calls.jsonl`.
+1. **Parsing check.** 30 random rows of `data/derived/reviews_clean.csv` are compared by hand with the raw file.
+2. **Leak checks.** An automated assertion confirms no rating or review text appears in any persona prompt; 10 prompts are read by hand; plus the leakage regression in §5.3.
+3. **Behaviour labels.** 200 hand labels made before seeing model labels; accuracy and κ for each variable.
+4. **Headline number recomputed without the agent.** The mean paired difference and ρ are recomputed in a spreadsheet from `results/pairs.csv`.
+5. **Fresh-session re-run.** A new agent session reruns the analysis from `plan.md` alone; differences are documented.
+6. **Second model.** As in §6.9.
+7. **Critic pass.** A fresh session audits the scripts line by line; the user decides which criticisms hold.
+8. **Traceability.** Every model answer is traceable in `model_calls.jsonl`.
 
 Everything found goes into `mistakes.md`: what happened, the cause, how it was caught, and the lesson.
 
@@ -174,17 +207,22 @@ Everything found goes into `mistakes.md`: what happened, the cause, how it was c
 
 | Script | Does | Writes |
 |---|---|---|
-| `01_load_clean.py` | Load the raw CSV, standardise columns, parse route/haul/dates, drop the name column, print row counts | `data/derived/reviews_clean.csv` |
-| `02_describe.py` | First data report: counts, missing values, distributions | `results/data_report.md`, figures |
-| `03_sample.py` | Select airlines, stratified review sample, calibration/held-out split | `data/derived/sample.csv` |
-| `04_build_prompts.py` | Persona + flight prompts for conditions A and B; leak check | `data/derived/prompts.jsonl` |
-| `05_generate.py` | Cached, logged API calls | `data/derived/model_calls.jsonl`, `data/derived/synthetic.csv` |
-| `06_compare.py` | Metrics 6.1–6.5 with bootstrap CIs | `results/metrics.csv`, `results/pairs.csv` |
-| `07_calibrate.py` | Calibration and held-out evaluation | `results/calibration.csv` |
-| `08_figures.py` | All figures for the write-up and the UI | `results/*.png` |
-| `09_second_model.py` | Repeat with the second model | `results/metrics_model2.csv` |
+| `01_load_clean.py` | Load the raw CSV, standardise columns, parse route/haul/dates, drop names, print row counts | `data/derived/reviews_clean.csv` |
+| `02_describe.py` | First data report: counts, missing values, distributions, date range | `results/data_report.md`, figures |
+| `03_sample.py` | Select airlines; main sample; behaviour subsample; hand-label set; calibration/held-out split | `data/derived/sample.csv`, `data/derived/handlabel_200.csv` |
+| `04_extract_behaviour.py` | Codebook-based extraction of pre-flight behaviours (local model, logged) | `data/derived/behaviour.csv` |
+| `05_validate_behaviour.py` | Hand labels vs. model labels (accuracy, κ); leakage regression | `results/behaviour_validation.csv` |
+| `06_build_personas.py` | Persona profiles L1/L2/L3 × named/anonymised; prompts; leak check | `data/derived/prompts.jsonl` |
+| `07_generate.py` | Cached, logged calls (local model, then Haiku) | `data/derived/model_calls.jsonl`, `data/derived/synthetic.csv` |
+| `08_compare.py` | Metrics 6.1–6.7 with bootstrap CIs | `results/metrics.csv`, `results/pairs.csv` |
+| `09_calibrate.py` | Calibration and held-out evaluation | `results/calibration.csv` |
+| `10_figures.py` | All figures for the write-up and the UI | `results/*.png` |
 
-Every number in the write-up names the file in `results/` and the script that produced it (AGENTS.md rule 3).
+`airline_attributes_draft.csv` is produced by a helper step `03a_airline_attributes_draft.py` once the airline list from `03_sample.py` is known.
+
+New dependencies (added with `uv add` when needed): `ollama`, `anthropic`, `python-dotenv`, `scikit-learn` (only for κ), `streamlit`.
+
+Every number in the write-up names its file in `results/` and the script that produced it (AGENTS.md rule 3).
 
 ---
 
@@ -193,48 +231,62 @@ Every number in the write-up names the file in `results/` and the script that pr
 A **Streamlit** app (`src/app.py`). It reads only from `results/` and `data/derived/`, and never recomputes the graded numbers.
 
 1. **Verdict.** Metric cards for bias, spread ratio, ρ and held-out MAE, plus a one-line verdict from the §3 rule.
-2. **Validation explorer.** Pick an airline and see real vs. synthetic distributions per seat and traveller type, with paired example answers.
+2. **Validation explorer.** Pick an airline and see real vs. synthetic distributions per seat and traveller type, plus the L1/L2/L3 comparison.
 3. **New product simulator.**
    - **Inputs (only validated fields):** business model, alliance, region, route/haul, seat type, aircraft.
-   - **Personas:** by default the real traveller-type mix for that kind of route from the data; a custom mode offers segment-share sliders; plus a number-of-personas slider.
+   - **Personas:** drawn by conditional bootstrap (§5.2) from comparable real reviewers; optional segment-share sliders; a number-of-personas slider.
    - **Output:** the raw synthetic score, the **calibrated** score with an uncertainty band from the held-out error, a warning on the underestimated spread, and example synthetic reviews labelled as synthetic.
-   - Live calls are logged too, and they are marked "demo, not part of results".
-4. **Method.** Model IDs, prompt, sample, limitations, and a summary of `mistakes.md`.
+   - Live calls are logged and marked "demo, not part of results".
+4. **Method.** Model IDs and versions, the prompt, the persona technique, the sample, the limitations, and a summary of `mistakes.md`.
 
 ---
 
 ## 10. Analysis choices made so far (AGENTS.md rule 4)
 
-1. Unit = individual review; matched-pair design.
+1. Unit = individual review; matched-pair (digital-twin) design.
 2. Outcome = overall rating 1–10 (primary); sub-ratings and recommended are secondary.
-3. Sample = top 30 airlines, ~1,500 stratified reviews. [OPEN]
-4. Two information conditions: named vs. anonymised.
-5. Temperature not 0, to allow natural spread.
-6. Calibration = linear map, split by airline.
-7. Inference = cluster bootstrap by airline, 2,000 resamples, seed 20595.
-8. Review text is never sent to a model.
-9. Verdict thresholds are fixed before seeing results. [OPEN]
+3. Personas come from the empirical joint distribution (whole real profiles); no invented demographics.
+4. Behavioural variables are extracted from text and limited to pre-flight traits, validated with 200 hand labels.
+5. Three persona richness levels (L1/L2/L3); two information conditions (named/anonymised).
+6. Primary model = local open-source via Ollama, temperature 0.8, fixed seeds; second model = Claude Haiku 5.5.
+7. Sample = 30 airlines, ~3,000 reviews; behaviour subsample 1,000; seed 20595.
+8. Calibration = linear map, split by airline.
+9. Inference = cluster bootstrap by airline, 2,000 resamples.
+10. Review text is never sent to a model as persona input; it is used only for the behaviour extraction.
+11. Verdict thresholds are fixed before seeing results. [OPEN]
 
 ## 11. Known limitations
 
-- Skytrax reviewers self-select; people with strong experiences post more. "Real" here means real Skytrax reviewers, not all passengers.
-- Reviews and model outputs use different "contexts": a real person rates after flying, while the model imagines the flight.
-- The model may have read these exact reviews (addressed by H5 and 6.6, but not ruled out).
+- Skytrax reviewers self-select; people with strong experiences post more. "Real" means real Skytrax reviewers, not all passengers.
+- Few true demographics are available (no age, gender or income), so personas are thin on demographics by design.
+- The behavioural traits come from what reviewers chose to mention, and they may carry sentiment (addressed by the leakage test, but not ruled out).
+- A real person rates after flying, while the model imagines the flight.
+- The models may have read these reviews (addressed by H5 and 6.7, but not ruled out).
+- A 7–8B local model is weaker than large hosted models, so the results may not hold for the strongest models. This is partly checked with Haiku.
 - The airline attribute table is hand-built and coarse.
 
-## 12. Timeline (brief sessions)
+## 12. Timeline
 
-| Session | Target |
+| When | Target |
 |---|---|
-| Thu 12 Nov | Data in `data/raw/`, `data/README.md`, pilot run, main analysis run twice (step by step, and agent alone), choices list |
-| Mon 16 Nov | Headline recomputed without the agent, second-model and fresh-session re-runs, `mistakes.md` complete, first draft |
+| Thu 12 Nov | Data in `data/raw/`, `data/README.md`, Ollama installed, `codebook.md`, pilot run, main analysis run twice (step by step, and agent alone), choices list |
+| By Mon 16 Nov | 200 hand labels, headline recomputed without the agent, second-model and fresh-session re-runs, `mistakes.md` complete, first draft |
 | After | UI, final write-up |
 
-## 13. Open decisions for the user
+## 13. Open decisions
 
-1. Dataset file (Kaggle juhibhojani or Mendeley) and its licence.
-2. Primary and second model IDs (written here before the first call).
-3. Sample size (30 airlines / ~1,500 reviews) and the pilot budget.
-4. Verdict thresholds (§3).
-5. Calibration overall or per seat type.
-6. Who compiles `airline_attributes.csv` (user, with sources).
+1. Verdict thresholds (§3).
+2. Calibration fitted overall or per seat type (§5.7).
+3. κ threshold for keeping behaviour variables (§5.3).
+4. Local model tag and temperature; Haiku effort level (§5.5), set after the pilot.
+
+## 14. Decision log
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-11-10 | Idea 12 (synthetic customers) with Skytrax airline data | User |
+| 2026-11-10 | Dataset: Mendeley Skytrax (~64k reviews) | User |
+| 2026-11-10 | Sample: 30 airlines, ~3,000 reviews | User |
+| 2026-11-10 | Airline attributes: agent drafts, user verifies and places in `data/raw/` | User |
+| 2026-11-11 | Professor approves the approach; asks for an explicit persona technique; prefers an open-source model, Haiku allowed | Professor |
+| 2026-11-12 | Primary model local open-source (Ollama), Haiku 5.5 second; joint-distribution personas; behaviour extraction; L1/L2/L3 experiment | User |
