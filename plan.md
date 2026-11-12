@@ -136,7 +136,8 @@ Every level also gets the airline: its name (named condition) or its profile fro
 
 ### 5.5 Models
 - **Primary model: a local open-source model via Ollama** (professor's preference). It is a Qwen, Llama or Mistral model in the 7–8B range, which fits the user's M2 MacBook with 16 GB of RAM.
-  - [OPEN] The exact model tag and version are chosen after the pilot and **written here before the main run**.
+  - **Decided 2026-11-12: `llama3.1:8b`** (Ollama digest `46e0c10c039e`, Q4_K_M, 8.0B parameters, Llama 3.1 Community Licence), run on Ollama 0.40.16. Training data ends around December 2023, so the 2024–2025 reviews cannot have been seen in training (useful for H5).
+  - Smoke test (2026-11-12, not part of results): the same seed gave an identical answer twice; JSON was valid in 4/4 calls; ~2.3 s per call after loading, so ~9,000 local calls take about 6 hours.
   - Settings: temperature **0.8** for persona answers (not 0, so natural spread is possible; [OPEN] confirm 0.8), a **fixed seed per call** (derived from the review ID), and JSON output. Local weights with fixed seeds make the run exactly reproducible.
 - **Second model: `claude-haiku-5-5`** via the Anthropic API (professor-approved). It repeats the main run (§5.6).
   - This model does not accept custom temperature settings, so its default sampling is used and recorded. Its exact reproducibility comes from the call cache.
@@ -294,7 +295,7 @@ A **Streamlit** app (`src/app.py`). It reads only from `results/` and `data/deri
 1. Verdict thresholds (§3).
 2. Calibration fitted overall or per seat type (§5.7).
 3. κ threshold for keeping behaviour variables (§5.3).
-4. Local model tag and temperature; Haiku effort level (§5.5), set after the pilot.
+4. Local model temperature (0.8 proposed); Haiku effort level (§5.5), set after the pilot. The model tag is decided (`llama3.1:8b`).
 
 ## 14. Decision log
 
@@ -307,4 +308,5 @@ A **Streamlit** app (`src/app.py`). It reads only from `results/` and `data/deri
 | 2026-11-11 | Professor approves the approach; asks for an explicit persona technique; prefers an open-source model, Haiku allowed | Professor |
 | 2026-11-12 | Primary model local open-source (Ollama), Haiku 5.5 second; joint-distribution personas; behaviour extraction; L1/L2/L3 experiment | User |
 | 2026-11-12 | Dataset verified (CC BY 4.0, all key columns present, Kaggle fallback not needed); cleaning rules C1–C8 in `data/README.md`; two limitations added to §11 | User |
+| 2026-11-12 | Local model: `llama3.1:8b` only (Qwen 3.5 not downloaded) | User |
 | 2026-11-12 | Add `taxonomy.json` as the single source of categories (extraction, hand labels, prompts, UI), following the professor's in-class suggestion | User |
