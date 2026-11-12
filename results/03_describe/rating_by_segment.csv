@@ -1,0 +1,16 @@
+segment,value,n,mean,sd
+seat_type,business_class,10231,5.96,3.34
+seat_type,economy_class,47296,3.86,3.36
+seat_type,first_class,1702,5.41,3.68
+seat_type,premium_economy,2698,4.51,3.44
+type_of_traveller,business,10915,4.15,3.34
+type_of_traveller,couple_leisure,15003,4.01,3.37
+type_of_traveller,family_leisure,12804,3.82,3.42
+type_of_traveller,solo_leisure,23205,4.76,3.54
+haul,long_haul,28449,4.84,3.48
+haul,medium_haul,13966,3.81,3.36
+haul,short_haul,14457,3.95,3.42
+haul,unknown,5055,3.37,3.23
+verified,not_verified,10131,3.01,3.06
+verified,unknown,9060,5.62,3.31
+verified,verified,42736,4.3,3.48

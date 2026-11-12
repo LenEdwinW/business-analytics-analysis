@@ -11,7 +11,7 @@ A data-analysis project for the course 20595 Business Analytics (Bocconi), "Indi
 ## Current state
 
 - Chosen idea: brief idea 12, "Synthetic customers". LLM personas (digital twins of real Skytrax reviewers) rate their flights, and the answers are compared with the real reviews. `plan.md` v0.4 is the **lean scope** (H1–H5); don't add scope back without asking. Its **[OPEN]** items need the user's decision.
-- Data is in `data/raw/` (Skytrax xlsx, OurAirports `airports.csv`), documented in `data/README.md`. Done so far: `src/01_clean_reviews.py` and `src/02_add_haul.py`. `docs/taxonomy.json` and `docs/codebook.md` are drafts, not yet frozen. The local model is `llama3.1:8b` via Ollama.
+- Data is in `data/raw/` (Skytrax xlsx, OurAirports `airports.csv`), documented in `data/README.md`. Done so far: `src/01_clean_reviews.py`, `src/02_add_haul.py`, `src/03_describe.py`. `docs/taxonomy.json` and `docs/codebook.md` are drafts, not yet frozen. The local model is `llama3.1:8b` via Ollama.
 - `mistakes.md` has entries; `README.md` is still empty.
 - There are no tests, linter or CI.
 

@@ -23,11 +23,13 @@ my-analysis/
 │
 ├── src/             the analysis, one script per step, numbered in run order
 │   ├── 01_clean_reviews.py   raw reviews → data/derived/reviews_clean.csv
-│   └── 02_add_haul.py        route distances → data/derived/route_haul.csv
+│   ├── 02_add_haul.py        route distances → data/derived/route_haul.csv
+│   └── 03_describe.py        first data report (describes only, changes no data)
 │
 ├── results/         tables and figures; one subfolder per script, named like the script
 │   ├── 01_clean_reviews/     cleaning log, column summary, rows flagged for a hand check
-│   └── 02_add_haul/          match rates, 30-route sample for the hand check
+│   ├── 02_add_haul/          match rates, 30-route sample for the hand check
+│   └── 03_describe/          data_report.md, tables per airline and segment, 3 figures
 │
 ├── pyproject.toml   Python dependencies (managed by uv)
 ├── uv.lock          exact versions of every package (the reproducibility record)
@@ -41,6 +43,7 @@ my-analysis/
 uv sync                                   # install the exact package versions
 uv run python src/01_clean_reviews.py     # then each script in number order
 uv run python src/02_add_haul.py
+uv run python src/03_describe.py
 ```
 
 Both raw files must be in `data/raw/` first (see `data/README.md`). The local model runs through Ollama (`llama3.1:8b`).
