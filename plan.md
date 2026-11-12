@@ -102,13 +102,13 @@ One row per sampled airline: `business_model` (full-service / low-cost / hybrid)
 Each sampled **real review = one real passenger**. Each one gets a **synthetic twin** that answers the same questionnaire: overall 1–10, 7 sub-ratings 1–5, and recommended yes/no. The comparison is **paired**: the same situation, a real answer and a synthetic answer.
 
 ### 5.2 Persona construction, part 1: observed attributes from the joint distribution (prof Q1)
-- **Technique: empirical joint distribution, not independent draws.** Drawing each trait separately would create impossible people, such as a "family traveller in first class on a 1-hour domestic flight". So persona traits are always taken **together from one real reviewer**. This keeps all the real correlations between traveller type, seat class, route, haul and country.
+- **Technique: empirical joint distribution, not independent draws.** Drawing each trait separately would create impossible people, such as a "family traveller in first class on a 1-hour domestic flight". So persona traits are always taken **together from one real reviewer**. This keeps all the real correlations between traveller type, seat class, route and haul (the data has no reviewer country, §11).
 - **Validation (graded analysis).** Every persona is a **digital twin** of one sampled reviewer. Its traits are exactly that reviewer's observed attributes.
 - **New-product simulator.** Personas are drawn by **conditional bootstrap**: real reviewer profiles are resampled with replacement (seeded) from reviews of *comparable* products, meaning the same haul, seat type and airline business model. This is a draw from the empirical joint distribution, conditioned on the product type.
 - **Demographics not in the data** (age, gender, income) are **not invented**, because they could not be validated. This is a stated limitation (§11). Importing them from an outside joint distribution, such as passenger surveys, is possible future work, but it is not known yet whether good public tables exist.
 
 ### 5.3 Persona construction, part 2: behavioural variables from text (prof Q2)
-- **Technique.** A model reads each review in the behaviour subsample (§5.6) and extracts **only stable traits that held *before* the flight**. The categories come from `codebook.md`; "not mentioned" is a valid value. Draft categories:
+- **Technique.** A model reads each review in the behaviour subsample (§5.6) and extracts **only stable traits that held *before* the flight**. The categories come from `taxonomy.json` (§5.8); "not mentioned" is a valid value. Draft categories:
 
 | Variable | Values |
 |---|---|
@@ -123,12 +123,13 @@ Each sampled **real review = one real passenger**. Each one gets a **synthetic t
 - **Verification.** The user hand-labels **200 reviews** with the codebook **before seeing any model labels**. Agreement is reported per variable (accuracy and Cohen's κ); a variable with κ < 0.6 is dropped from L3. [OPEN] confirm κ 0.6.
 - **Leakage test.** What people mention can carry their mood, e.g. "Gold member for 20 years, never again". We regress the real rating on the extracted traits, then on the L2 attributes. If the traits add more than **0.10** R² on top of the L2 attributes, L3 is flagged as possibly leaking outcome information, and the L3 results are reported with that caveat.
 - **Extraction model.** The same local model as §5.5, run at temperature 0 so the extraction is deterministic. Every call is logged.
+- **Output check.** The model must answer in JSON with one value per variable. Every value is checked against `taxonomy.json`. An answer outside the allowed values is retried once with the same seed plus a note listing the allowed values. If it is still invalid, it is stored as `invalid` (never fixed by hand or guessed) and counted in `results/behaviour_validation.csv`.
 
 ### 5.4 Persona richness levels (experiment for H6)
 | Level | What the persona knows |
 |---|---|
 | **L1 Minimal** | traveller type + seat type |
-| **L2 Context** | L1 + route, haul, month/year flown, aircraft, reviewer country (if available) |
+| **L2 Context** | L1 + route, haul, connecting or direct, month/year flown, aircraft (when known) |
 | **L3 Behavioural** | L2 + pre-flight behaviours from §5.3 |
 
 Every level also gets the airline: its name (named condition) or its profile from §4.2 (anonymised condition).
@@ -169,6 +170,15 @@ The local runs take several hours, so they run overnight in the background; the 
 
 ---
 
+### 5.8 Data taxonomy (`taxonomy.json`)
+One machine-readable file in the project root defines **every category the project uses**: for each variable, a definition, its source (a column in `reviews_clean.csv`, model extraction, the airline table, or a derived rule such as haul), and the allowed values with a one-line meaning each. It is the single source of truth for:
+- **Behaviour extraction (§5.3):** the prompt lists the allowed values taken from the file, and the model's answers are validated against it.
+- **Hand labels:** `handlabel_200.csv` uses the same values, so κ compares like with like. `codebook.md` gives the human labelling rules (edge cases, examples) for the same values and never adds or renames one.
+- **Personas (§5.2, §5.4):** the wording of each trait in the prompt comes from the file, so all prompts describe the same value the same way.
+- **UI (§9):** the dropdowns of the new-product simulator come from the file, so only tested values can be entered.
+
+Rules: the taxonomy is written and **frozen before any model labels are seen**. A later change is logged in §14 with the reason and forces a re-run of the extraction. A test in `04_extract_behaviour.py` checks that every value in `reviews_clean.csv`, `behaviour.csv` and the hand labels is in the taxonomy.
+
 ## 6. Analysis
 
 | Step | Metric | Hypothesis |
@@ -198,6 +208,7 @@ The local runs take several hours, so they run overnight in the background; the 
 6. **Second model.** As in §6.9.
 7. **Critic pass.** A fresh session audits the scripts line by line; the user decides which criticisms hold.
 8. **Traceability.** Every model answer is traceable in `model_calls.jsonl`.
+9. **Taxonomy compliance.** Share of extraction answers that were outside `taxonomy.json` on the first try, after the retry, and stored as `invalid`, reported per variable.
 
 Everything found goes into `mistakes.md`: what happened, the cause, how it was caught, and the lesson.
 
@@ -207,16 +218,18 @@ Everything found goes into `mistakes.md`: what happened, the cause, how it was c
 
 | Script | Does | Writes |
 |---|---|---|
-| `01_load_clean.py` | Load the raw CSV, standardise columns, parse route/haul/dates, drop names, print row counts | `data/derived/reviews_clean.csv` |
+| `01_load_clean.py` | Load the raw xlsx, deduplicate, recode the verified flag, strip artefacts, parse route/dates, print row counts | `data/derived/reviews_clean.csv` (done) |
 | `02_describe.py` | First data report: counts, missing values, distributions, date range | `results/data_report.md`, figures |
 | `03_sample.py` | Select airlines; main sample; behaviour subsample; hand-label set; calibration/held-out split | `data/derived/sample.csv`, `data/derived/handlabel_200.csv` |
-| `04_extract_behaviour.py` | Codebook-based extraction of pre-flight behaviours (local model, logged) | `data/derived/behaviour.csv` |
+| `04_extract_behaviour.py` | Taxonomy-constrained extraction of pre-flight behaviours (local model, logged, validated against `taxonomy.json`) | `data/derived/behaviour.csv` |
 | `05_validate_behaviour.py` | Hand labels vs. model labels (accuracy, κ); leakage regression | `results/behaviour_validation.csv` |
 | `06_build_personas.py` | Persona profiles L1/L2/L3 × named/anonymised; prompts; leak check | `data/derived/prompts.jsonl` |
 | `07_generate.py` | Cached, logged calls (local model, then Haiku) | `data/derived/model_calls.jsonl`, `data/derived/synthetic.csv` |
 | `08_compare.py` | Metrics 6.1–6.7 with bootstrap CIs | `results/metrics.csv`, `results/pairs.csv` |
 | `09_calibrate.py` | Calibration and held-out evaluation | `results/calibration.csv` |
 | `10_figures.py` | All figures for the write-up and the UI | `results/*.png` |
+
+`taxonomy.json` and `codebook.md` are hand-written (with the agent) before `04`, not generated by a script.
 
 `airline_attributes_draft.csv` is produced by a helper step `03a_airline_attributes_draft.py` once the airline list from `03_sample.py` is known.
 
@@ -233,7 +246,7 @@ A **Streamlit** app (`src/app.py`). It reads only from `results/` and `data/deri
 1. **Verdict.** Metric cards for bias, spread ratio, ρ and held-out MAE, plus a one-line verdict from the §3 rule.
 2. **Validation explorer.** Pick an airline and see real vs. synthetic distributions per seat and traveller type, plus the L1/L2/L3 comparison.
 3. **New product simulator.**
-   - **Inputs (only validated fields):** business model, alliance, region, route/haul, seat type, aircraft.
+   - **Inputs (only validated fields, values from `taxonomy.json`):** business model, alliance, region, route/haul, seat type, aircraft.
    - **Personas:** drawn by conditional bootstrap (§5.2) from comparable real reviewers; optional segment-share sliders; a number-of-personas slider.
    - **Output:** the raw synthetic score, the **calibrated** score with an uncertainty band from the held-out error, a warning on the underestimated spread, and example synthetic reviews labelled as synthetic.
    - Live calls are logged and marked "demo, not part of results".
@@ -254,6 +267,7 @@ A **Streamlit** app (`src/app.py`). It reads only from `results/` and `data/deri
 9. Inference = cluster bootstrap by airline, 2,000 resamples.
 10. Review text is never sent to a model as persona input; it is used only for the behaviour extraction.
 11. Verdict thresholds are fixed before seeing results. [OPEN]
+12. All categories are defined in `taxonomy.json`, frozen before model labels are seen; invalid model answers are retried once, then stored as `invalid`.
 
 ## 11. Known limitations
 
@@ -293,3 +307,4 @@ A **Streamlit** app (`src/app.py`). It reads only from `results/` and `data/deri
 | 2026-11-11 | Professor approves the approach; asks for an explicit persona technique; prefers an open-source model, Haiku allowed | Professor |
 | 2026-11-12 | Primary model local open-source (Ollama), Haiku 5.5 second; joint-distribution personas; behaviour extraction; L1/L2/L3 experiment | User |
 | 2026-11-12 | Dataset verified (CC BY 4.0, all key columns present, Kaggle fallback not needed); cleaning rules C1–C8 in `data/README.md`; two limitations added to §11 | User |
+| 2026-11-12 | Add `taxonomy.json` as the single source of categories (extraction, hand labels, prompts, UI), following the professor's in-class suggestion | User |
